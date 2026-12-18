@@ -77,9 +77,7 @@ describe Arerd::Association do
     describe "has_many and belongs_to (polymorphic) associations" do
       it "creates a :one - :optional_many association" do
         assoc = User.reflect_on_association(:tags)
-        p assoc
         arerd_assoc = Arerd::Association.build(assoc)
-        p arerd_assoc
 
         expect(arerd_assoc.left_model).must_equal User
         expect(arerd_assoc.right_model).must_equal Tag

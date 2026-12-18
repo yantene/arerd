@@ -14,7 +14,7 @@ class User < ApplicationRecord
   has_many :follows, foreign_key: :follower_id, inverse_of: :follower
   has_many :followees, through: :follows, source: :followee, inverse_of: :followers
 
-  has_many :reverse_follows, class_name: "Follow", foreign_key: :followed_id, inverse_of: :followee
+  has_many :reverse_follows, class_name: "Follow", foreign_key: :followee_id, inverse_of: :followee
   has_many :followers, through: :reverse_follows, source: :follower, inverse_of: :followees
 
   has_many :notifications, inverse_of: :user
