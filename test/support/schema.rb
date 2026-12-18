@@ -141,4 +141,12 @@ ActiveRecord::Schema.define do
     t.index :serial, unique: true
     t.index "lower(region_code)", name: "index_licenses_on_lower_region_code"
   end
+
+  # Column types Active Record does not map (column.type is nil).
+  create_table :gadgets do |t|
+    t.column :shape, "geometry(4326)"
+    t.column :spec, "weird type"
+    t.column :vector, '"3dvector"'
+    t.string :label
+  end
 end

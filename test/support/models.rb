@@ -161,6 +161,9 @@ end
 class License < ApplicationRecord
 end
 
+class Gadget < ApplicationRecord
+end
+
 NAMESPACED_MODELS = [Admin::Group, Admin::Role, Admin::User].freeze
 
 MODELS = [User, Post, Tag, Profile, Avatar, Follow, Notification, Community].freeze

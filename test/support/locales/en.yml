@@ -9,7 +9,10 @@ en:
       notification: "Notification"
       community: "Community"
       tag: "Tag"
+      gadget: 'Gadget "G#1"'
     attributes:
+      gadget:
+        label: "Label \"L\" a#lt;b\nsecond line"
       user:
         name: "Name"
         created_at: "Created At"
