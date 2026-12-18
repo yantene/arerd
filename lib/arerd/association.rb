@@ -260,20 +260,29 @@ module Arerd
       own = entity_class(model)
       polymorphic_name = association.options[:as]&.to_sym
 
-      # A belongs_to redeclared on an STI subclass is the same association;
-      # the target's own declaration comes first and is kept.
-      belongs_tos = sti_family(association.klass)
-        .flat_map { |klass| klass.reflect_on_all_associations(:belongs_to) }
-        .uniq(&:name)
-      belongs_tos.select do |belongs_to|
-        next false unless Array(belongs_to.foreign_key).map(&:to_s) == foreign_key
+      matches = lambda do |belongs_tos|
+        belongs_tos.select do |belongs_to|
+          next false unless Array(belongs_to.foreign_key).map(&:to_s) == foreign_key
 
-        if polymorphic_name
-          belongs_to.polymorphic? && belongs_to.name == polymorphic_name
-        else
-          !belongs_to.polymorphic? && entity_class(resolved_class(belongs_to)) == own
+          if polymorphic_name
+            belongs_to.polymorphic? && belongs_to.name == polymorphic_name
+          else
+            !belongs_to.polymorphic? && entity_class(resolved_class(belongs_to)) == own
+          end
         end
       end
+
+      # The target's own belongs_to come first; those of its STI subclasses
+      # count only when it has none. A belongs_to redeclared on a subclass is
+      # the same association, so each name counts once.
+      own_candidates = matches.call(association.klass.reflect_on_all_associations(:belongs_to))
+      return own_candidates unless own_candidates.empty?
+
+      matches.call(
+        sti_family(association.klass)
+          .flat_map { |klass| klass.reflect_on_all_associations(:belongs_to) }
+          .uniq(&:name)
+      )
     end
     private_class_method :belongs_to_candidates
 

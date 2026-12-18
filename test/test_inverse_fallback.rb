@@ -46,6 +46,12 @@ ActiveRecord::Schema.define do
     t.references :if_park
   end
 
+  create_table(:if_editors) { |t| t.string :name }
+  create_table(:if_drafts) do |t|
+    t.string :type
+    t.references :author
+  end
+
   create_table(:if_posts) { |t| t.string :title }
   create_table(:if_comments) { |t| t.references :target, polymorphic: true }
 end
@@ -151,9 +157,23 @@ class IfOak < IfTree
   belongs_to :if_park
 end
 
+# An STI subclass declares another belongs_to on the same foreign key.
+class IfEditor < InverseFallbackRecord
+  has_many :written_drafts, class_name: "IfDraft", foreign_key: :author_id
+end
+
+class IfDraft < InverseFallbackRecord
+  belongs_to :author, class_name: "IfEditor", optional: true
+end
+
+class IfMemo < IfDraft
+  belongs_to :writer, class_name: "IfEditor", foreign_key: :author_id, optional: true
+end
+
 IF_MODELS = [
   IfWriter, IfEssay, IfList, IfEntry, IfAuthor, IfArticle, IfEmployee, IfStudent, IfCourse,
-  IfCountry, IfCity, IfBox, IfItem, IfPost, IfComment, IfZoo, IfAnimal, IfDog, IfPark, IfTree, IfOak
+  IfCountry, IfCity, IfBox, IfItem, IfPost, IfComment, IfZoo, IfAnimal, IfDog, IfPark, IfTree, IfOak,
+  IfEditor, IfDraft, IfMemo
 ].freeze
 
 describe "associations whose inverse Rails cannot find" do
@@ -209,6 +229,13 @@ describe "associations whose inverse Rails cannot find" do
 
   it "takes a belongs_to redeclared on an STI subclass as the same one, not as another candidate" do
     assert_equal [["IfPark", :if_trees, "IfTree", :if_park]], lines(IfPark, IfTree)
+  end
+
+  it "prefers a belongs_to of the target itself to one on its STI subclasses" do
+    assert_equal [
+      ["IfEditor", nil, "IfDraft", :writer],
+      ["IfEditor", :written_drafts, "IfDraft", :author]
+    ], lines(IfEditor, IfDraft)
   end
 
   it "draws a belongs_to without has_many / has_one from the parent, labelled with the belongs_to only" do
