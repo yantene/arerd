@@ -37,6 +37,14 @@ describe Arerd::ErdGenerator do
   end
 
   describe ".generate_mermaid" do
+    it "marks the foreign keys of both belongs_to associations in a join model" do
+      associations = Arerd::Association.build_associations_from_models(MODELS)
+      mermaid = Arerd::ErdGenerator.generate_mermaid(models: MODELS, associations: associations)
+
+      assert_includes mermaid, "integer follower_id FK"
+      assert_includes mermaid, "integer followee_id FK"
+    end
+
     it "starts with 'erDiagram'" do
       associations = Arerd::Association.build_associations_from_models(MODELS)
       mermaid = Arerd::ErdGenerator.generate_mermaid(models: MODELS, associations: associations)

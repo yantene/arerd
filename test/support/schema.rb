@@ -35,10 +35,10 @@ ActiveRecord::Schema.define do
 
   create_table :follows do |t|
     t.references :follower, null: false, foreign_key: {to_table: :users}
-    t.references :followed, null: false, foreign_key: {to_table: :users}
+    t.references :followee, null: false, foreign_key: {to_table: :users}
     t.timestamps
   end
-  add_index :follows, [:follower_id, :followed_id], unique: true
+  add_index :follows, [:follower_id, :followee_id], unique: true
 
   create_table :notifications do |t|
     t.references :user, null: false, foreign_key: true
