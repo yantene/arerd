@@ -87,10 +87,10 @@ module Arerd
       inverse = resolve_inverse(association, model) or return
 
       new(
-        left_model: model.base_class,
+        left_model: entity_class(model),
         left_key: association.active_record_primary_key,
         left_association_name: association.name,
-        right_model: target.base_class,
+        right_model: entity_class(target),
         right_key: association.foreign_key,
         right_association_name: inverse.name,
         left_side_multiplicity: parent_multiplicity(inverse, target),
@@ -111,10 +111,10 @@ module Arerd
       return if drawn_from_parent?(association, parent, model)
 
       new(
-        left_model: parent.base_class,
+        left_model: entity_class(parent),
         left_key: association.association_primary_key,
         left_association_name: nil,
-        right_model: model.base_class,
+        right_model: entity_class(model),
         right_key: association.foreign_key,
         right_association_name: association.name,
         left_side_multiplicity: parent_multiplicity(association, model),
@@ -133,13 +133,13 @@ module Arerd
       target = target_class(association) or return
       other = habtm_pair(association, target, model)
       return if other == false
-      return if other && ([target.base_class.name, other.name.to_s] <=> [model.base_class.name, association.name.to_s]) < 0
+      return if other && ([entity_class(target).name, other.name.to_s] <=> [entity_class(model).name, association.name.to_s]) < 0
 
       new(
-        left_model: model.base_class,
+        left_model: entity_class(model),
         left_key: association.active_record_primary_key,
         left_association_name: association.name,
-        right_model: target.base_class,
+        right_model: entity_class(target),
         right_key: association.foreign_key,
         right_association_name: other&.name,
         left_side_multiplicity: :optional_many,
@@ -151,7 +151,7 @@ module Arerd
     # The other side of a has_and_belongs_to_many, nil when there is none, or
     # false (with a warning) when several match and inverse_of: picks none.
     def self.habtm_pair(association, target, model)
-      own = model.base_class
+      own = entity_class(model)
       reflections = sti_family(target)
         .flat_map { |klass| klass.reflect_on_all_associations(:has_and_belongs_to_many) }
         .uniq(&:name)
@@ -159,7 +159,7 @@ module Arerd
         other.join_table == association.join_table &&
           other.foreign_key.to_s == association.association_foreign_key.to_s &&
           other.association_foreign_key.to_s == association.foreign_key.to_s &&
-          resolved_class(other)&.base_class == own
+          entity_class(resolved_class(other)) == own
       end
       return candidates.first if candidates.size <= 1
 
@@ -236,7 +236,7 @@ module Arerd
 
     def self.belongs_to_candidates(association, model)
       foreign_key = Array(association.foreign_key).map(&:to_s)
-      own = model.base_class
+      own = entity_class(model)
       polymorphic_name = association.options[:as]&.to_sym
 
       # A belongs_to redeclared on an STI subclass is the same association;
@@ -250,7 +250,7 @@ module Arerd
         if polymorphic_name
           belongs_to.polymorphic? && belongs_to.name == polymorphic_name
         else
-          !belongs_to.polymorphic? && resolved_class(belongs_to)&.base_class == own
+          !belongs_to.polymorphic? && entity_class(resolved_class(belongs_to)) == own
         end
       end
     end
@@ -274,13 +274,25 @@ module Arerd
       return false unless %i[has_many has_one].include?(reflection.macro) && !reflection.options[:through]
 
       target = resolved_class(reflection)
-      return false unless target && target.base_class == model.base_class
+      return false unless target && entity_class(target) == entity_class(model)
 
       inverse, = find_inverse(reflection, owner)
       inverse && inverse.name == belongs_to.name &&
-        inverse.active_record.base_class == belongs_to.active_record.base_class
+        entity_class(inverse.active_record) == entity_class(belongs_to.active_record)
     end
     private_class_method :drawn_by?
+
+    # The class whose entity stands for klass: its STI base class, or the
+    # nearest superclass sharing its table. A subclass with a table of its
+    # own (self.table_name = ...) is not STI and is an entity of its own,
+    # although Rails gives it the base_class of its superclass. Abstract
+    # classes and nil are returned as they are.
+    def self.entity_class(klass)
+      return klass if klass.nil? || klass.abstract_class?
+
+      klass = klass.superclass while klass != klass.base_class && klass.superclass.table_name == klass.table_name
+      klass
+    end
 
     # A class and its STI subclasses (those sharing its table), any of which
     # may declare the other side of a relationship.
@@ -338,7 +350,7 @@ module Arerd
       # one reflection once per entity keeps its warnings from repeating.
       models
         .flat_map { |model| model.reflect_on_all_associations.map { |association| [association, model] } }
-        .uniq { |association, model| [association.object_id, model.base_class] }
+        .uniq { |association, model| [association.object_id, entity_class(model)] }
         .filter_map { |association, model| build(association, model) }
     end
   end

@@ -166,7 +166,7 @@ Las etiquetas escapan `"` como `#quot;`, `#` como `#35;`, `%` como `#37;`, `\` c
 
 - Arerd hace eager loading de la aplicación Rails e incluye todos los descendientes no abstractos de `ApplicationRecord`. Se omiten las clases abstractas, pero las asociaciones declaradas en ellas se dibujan para cada modelo que las hereda.
 - Los modelos cuya tabla no existe, como un modelo cuya migración aún no se ha ejecutado, se omiten con una advertencia, junto con sus relaciones. El resto del diagrama se sigue generando.
-- Single Table Inheritance produce una entidad por tabla, con el nombre de la clase base. Las asociaciones declaradas en una subclase se muestran desde la entidad de la clase base, donde las claves foráneas de sus `belongs_to` también se marcan como `FK`.
+- Single Table Inheritance produce una entidad por tabla, con el nombre de la clase base. Una subclase con tabla propia (`self.table_name = ...`) es una entidad aparte. Las asociaciones declaradas en una subclase se muestran desde la entidad de la clase base, donde las claves foráneas de sus `belongs_to` también se marcan como `FK`.
 - Los modelos que no heredan de `ApplicationRecord`, como `ActiveStorage::Attachment`, `ActionText::RichText` y los modelos de Solid Queue, no son entidades. Se omiten las relaciones con ellos, incluidas `has_one_attached` y `has_rich_text`.
 - Los IDs de modelos con namespace reemplazan `::` por `-`. Por ejemplo, `Admin::User` tiene el ID `Admin-User` y la etiqueta `Admin::User`. Los IDs siempre van entre comillas, así que los modelos con nombres de palabras clave de Mermaid, como `Style` o `End`, funcionan.
 - Las entidades y relaciones se ordenan, por lo que la salida es estable entre ejecuciones.
