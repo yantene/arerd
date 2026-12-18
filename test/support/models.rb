@@ -131,6 +131,36 @@ class Pet < LegacyRecord
   belongs_to :sitter, class_name: "Owner", optional: false, inverse_of: :sat_pets # explicitly required
 end
 
+# Rails 7.1 spells a composite foreign key as query_constraints:; 7.2+ accepts
+# an Array for foreign_key:.
+COMPOSITE_BOOK_KEY =
+  if ActiveRecord.version < Gem::Version.new("7.2")
+    {query_constraints: [:shelf_id, :book_no]}
+  else
+    {foreign_key: [:shelf_id, :book_no]}
+  end
+
+class Book < ApplicationRecord
+  has_many :pages, **COMPOSITE_BOOK_KEY, inverse_of: :book
+end
+
+class Page < ApplicationRecord
+  belongs_to :book, **COMPOSITE_BOOK_KEY, inverse_of: :pages
+end
+
+class Account < ApplicationRecord
+  has_one :setting, class_name: "AccountSetting", inverse_of: :account
+end
+
+class AccountSetting < ApplicationRecord
+  self.primary_key = :account_id
+
+  belongs_to :account, inverse_of: :setting
+end
+
+class License < ApplicationRecord
+end
+
 NAMESPACED_MODELS = [Admin::Group, Admin::Role, Admin::User].freeze
 
 MODELS = [User, Post, Tag, Profile, Avatar, Follow, Notification, Community].freeze

@@ -1,0 +1,70 @@
+# frozen_string_literal: true
+
+module Arerd
+  # What the diagram shows about the columns of one model: key markers
+  # (PK / FK / UK) and notes (nullable / indexed).
+  class Entity
+    attr_reader :model
+
+    def initialize(model)
+      @model = model
+    end
+
+    def columns
+      model.columns
+    end
+
+    # Markers in Mermaid's order, e.g. ["PK", "FK"].
+    def keys(column)
+      name = column.name
+
+      [
+        ("PK" if primary_key_columns.include?(name)),
+        ("FK" if foreign_key_columns.include?(name)),
+        ("UK" if unique_columns.include?(name))
+      ].compact
+    end
+
+    def notes(column)
+      name = column.name
+
+      [
+        ("nullable" if column.null),
+        ("indexed" if indexed_columns.include?(name))
+      ].compact
+    end
+
+    private
+
+    def primary_key_columns
+      @primary_key_columns ||= Array(model.primary_key).map(&:to_s)
+    end
+
+    # Only belongs_to keeps its foreign key on this model's table; the
+    # foreign key of has_many / has_one lives on the other table.
+    def foreign_key_columns
+      @foreign_key_columns ||= model
+        .reflect_on_all_associations(:belongs_to)
+        .flat_map { |reflection| Array(reflection.foreign_key).map(&:to_s) }
+        .uniq
+    end
+
+    # A column is unique on its own only when a unique index covers exactly
+    # that column. Each column of a multi-column unique index is not.
+    def unique_columns
+      @unique_columns ||= column_indexes
+        .select { |index| index.unique && index.columns.size == 1 }
+        .map { |index| index.columns.first }
+    end
+
+    def indexed_columns
+      @indexed_columns ||= column_indexes.flat_map(&:columns).uniq
+    end
+
+    # Expression indexes (e.g. lower(email) on PostgreSQL) report their
+    # columns as a String, not an Array of column names; they are skipped.
+    def column_indexes
+      @column_indexes ||= model.connection.indexes(model.table_name).select { |index| index.columns.is_a?(Array) }
+    end
+  end
+end
