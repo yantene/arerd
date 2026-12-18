@@ -316,9 +316,11 @@ module Arerd
     end
 
     # A class and its STI subclasses (those sharing its table), any of which
-    # may declare the other side of a relationship.
+    # may declare the other side of a relationship. Anonymous subclasses
+    # (Class.new) are left out, as they are of the diagram: Rails cannot
+    # resolve their associations.
     def self.sti_family(klass)
-      [klass, *klass.descendants.select { |descendant| descendant.table_name == klass.table_name }]
+      [klass, *klass.descendants.select { |descendant| descendant.name && descendant.table_name == klass.table_name }]
     end
     private_class_method :sti_family
 

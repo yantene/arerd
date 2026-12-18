@@ -136,7 +136,7 @@ module Arerd
     end
 
     def table_classes
-      [model, *model.descendants.select { |klass| klass.table_name == model.table_name }]
+      [model, *model.descendants.select { |klass| klass.name && klass.table_name == model.table_name }]
     end
 
     # A column is unique on its own only when a unique index covers exactly
