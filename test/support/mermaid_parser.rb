@@ -24,7 +24,7 @@ module MermaidParser
   # diagrams: {name => mermaid source}
   # returns: {name => nil (ok) or error message}
   def self.parse(diagrams)
-    input = diagrams.map { |name, source| {name:, source:} }.to_json
+    input = JSON.generate(diagrams.map { |name, source| {name:, source:} })
     stdout, stderr, status = Open3.capture3("node", SCRIPT, stdin_data: input, chdir: DIR)
     raise "Mermaid parser failed: #{stderr}" unless status.success?
 
