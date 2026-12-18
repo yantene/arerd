@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    arerd (1.0.0)
+    arerd (1.1.0)
       activerecord (>= 7.1, < 9)
       railties (>= 7.1, < 9)
 
