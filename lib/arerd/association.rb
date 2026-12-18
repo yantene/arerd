@@ -124,7 +124,8 @@ module Arerd
     private_class_method :build_from_belongs_to
 
     # The two sides of a has_and_belongs_to_many are a pair when they share
-    # the join table with their foreign keys swapped. Rails does not find the
+    # the join table with their foreign keys swapped; the other side may be
+    # declared on an STI subclass of the target. Rails does not find the
     # inverse of a has_and_belongs_to_many by itself, so inverse_of: is not
     # needed. Of a pair, the side that sorts first draws it; a side without a
     # pair draws it alone.
@@ -151,7 +152,8 @@ module Arerd
     # false (with a warning) when several match and inverse_of: picks none.
     def self.habtm_pair(association, target, model)
       own = model.base_class
-      candidates = target.reflect_on_all_associations(:has_and_belongs_to_many).select do |other|
+      reflections = sti_family(target).flat_map { |klass| klass.reflect_on_all_associations(:has_and_belongs_to_many) }.uniq
+      candidates = reflections.select do |other|
         other.join_table == association.join_table &&
           other.foreign_key.to_s == association.association_foreign_key.to_s &&
           other.association_foreign_key.to_s == association.foreign_key.to_s &&
@@ -253,8 +255,7 @@ module Arerd
     # several models, and each relationship is checked on its own. The
     # has_many may also be declared on an STI subclass of the parent.
     def self.drawn_from_parent?(belongs_to, parent, model)
-      parents = [parent, *parent.descendants.select { |klass| klass.table_name == parent.table_name }]
-      parents.any? do |owner|
+      sti_family(parent).any? do |owner|
         owner.reflect_on_all_associations.any? do |reflection|
           drawn_by?(reflection, owner, belongs_to, model)
         end
@@ -273,6 +274,13 @@ module Arerd
         inverse.active_record.base_class == belongs_to.active_record.base_class
     end
     private_class_method :drawn_by?
+
+    # A class and its STI subclasses (those sharing its table), any of which
+    # may declare the other side of a relationship.
+    def self.sti_family(klass)
+      [klass, *klass.descendants.select { |descendant| descendant.table_name == klass.table_name }]
+    end
+    private_class_method :sti_family
 
     def self.label(association)
       "#{association.active_record.name}##{association.name}"
