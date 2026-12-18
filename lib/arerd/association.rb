@@ -38,80 +38,110 @@ module Arerd
       [left_model.name, right_model.name, left_association_name.to_s, right_association_name.to_s]
     end
 
+    MULTIPLICITIES = {
+      has_many: :optional_many,
+      has_one: :optional_one,
+      has_and_belongs_to_many: :optional_many
+    }.freeze
+
+    # Turns one ActiveRecord reflection into an Association, or returns nil
+    # when it is not drawn. Every relationship is drawn once, from its
+    # has_many / has_one / has_and_belongs_to_many side; belongs_to is only
+    # checked for whether that side exists.
     def self.build(association)
       case association.macro
-      when :has_many
-        return if association.options[:through]
-
-        if association.inverse_of.nil?
-          warn "Association #{association.name} has no inverse association. Skipping association."
-
-          return
-        end
-
-        new(
-          left_model: association.active_record.base_class,
-          left_key: association.active_record_primary_key,
-          left_association_name: association.name,
-          right_model: association.klass.base_class,
-          right_key: association.foreign_key,
-          right_association_name: association.inverse_of.name,
-          left_side_multiplicity: parent_multiplicity(association.inverse_of),
-          right_side_multiplicity: :optional_many
-        )
-      when :has_one
-        return if association.options[:through]
-
-        if association.inverse_of.nil?
-          warn "Association #{association.name} has no inverse association. Skipping association."
-
-          return
-        end
-
-        new(
-          left_model: association.active_record.base_class,
-          left_key: association.active_record_primary_key,
-          left_association_name: association.name,
-          right_model: association.klass.base_class,
-          right_key: association.foreign_key,
-          right_association_name: association.inverse_of.name,
-          left_side_multiplicity: parent_multiplicity(association.inverse_of),
-          right_side_multiplicity: :optional_one
-        )
-      when :has_and_belongs_to_many
-        if association.inverse_of.nil?
-          warn "Association #{association.name} has no inverse association. Skipping association."
-
-          return
-        end
-
-        # Both sides declare the association; keep only one of them.
-        return if duplicate_habtm_side?(association)
-
-        new(
-          left_model: association.active_record.base_class,
-          left_key: association.active_record_primary_key,
-          left_association_name: association.name,
-          right_model: association.klass.base_class,
-          right_key: association.foreign_key,
-          right_association_name: association.inverse_of.name,
-          left_side_multiplicity: :optional_many,
-          right_side_multiplicity: :optional_many
-        )
+      when :has_many, :has_one, :has_and_belongs_to_many
+        build_from_parent(association)
       when :belongs_to
-        if association.options[:polymorphic]
-          warn "Polymorphic associations are not supported yet. Skipping association #{association.name}."
-
-          return
-        end
-
-        if association.inverse_of.nil?
-          warn "Association #{association.name} has no inverse association."
-        end
+        warn_unless_drawn_from_parent(association)
+        nil
       else
-        warn "Unknown association type: #{association.macro} for #{association.name} in #{left_model.name}"
+        warn "[arerd] #{label(association)}: skipped, #{association.macro} associations are not supported."
+        nil
       end
     end
+
+    def self.build_from_parent(association)
+      return if association.options[:through] # virtual: drawn through its own associations
+
+      target = target_class(association) or return
+      inverse = resolve_inverse(association) or return
+
+      habtm = association.macro == :has_and_belongs_to_many
+      # Both sides of a has_and_belongs_to_many declare it; keep only one.
+      return if habtm && duplicate_habtm_side?(association)
+
+      new(
+        left_model: association.active_record.base_class,
+        left_key: association.active_record_primary_key,
+        left_association_name: association.name,
+        right_model: target.base_class,
+        right_key: association.foreign_key,
+        right_association_name: inverse.name,
+        left_side_multiplicity: habtm ? :optional_many : parent_multiplicity(inverse),
+        right_side_multiplicity: MULTIPLICITIES.fetch(association.macro)
+      )
+    end
+    private_class_method :build_from_parent
+
+    def self.target_class(association)
+      association.klass
+    rescue NameError => e
+      raise if e.is_a?(NoMethodError)
+
+      warn "[arerd] #{label(association)}: skipped, #{e.message}"
+      nil
+    end
+    private_class_method :target_class
+
+    def self.resolve_inverse(association)
+      inverse = association.inverse_of
+      return inverse if inverse
+
+      reason =
+        case (name = association.options[:inverse_of])
+        when false
+          "inverse_of: false disables its inverse"
+        when nil
+          "Rails cannot find its inverse automatically; add inverse_of: to it"
+        else
+          "inverse_of: #{name.inspect} does not name an association of #{association.klass.name}"
+        end
+      warn "[arerd] #{label(association)}: skipped, #{reason}."
+      nil
+    end
+    private_class_method :resolve_inverse
+
+    # A belongs_to is drawn by the has_many / has_one on the other model whose
+    # inverse it is. Warn when there is none, because the relationship would
+    # silently be missing from the diagram. Polymorphic belongs_to are drawn
+    # from each has_many / has_one ..., as: side.
+    def self.warn_unless_drawn_from_parent(association)
+      return if association.polymorphic?
+
+      parent = target_class(association) or return
+      drawn = parent.reflect_on_all_associations.any? do |reflection|
+        next false unless %i[has_many has_one].include?(reflection.macro) && !reflection.options[:through]
+
+        inverse = begin
+          reflection.inverse_of
+        rescue NameError
+          nil
+        end
+        inverse && inverse.name == association.name &&
+          inverse.active_record.base_class == association.active_record.base_class
+      end
+      return if drawn
+
+      warn "[arerd] #{label(association)}: not drawn, because #{parent.name} declares no has_many or has_one " \
+        "whose inverse is #{label(association)}."
+    end
+    private_class_method :warn_unless_drawn_from_parent
+
+    def self.label(association)
+      "#{association.active_record.name}##{association.name}"
+    end
+    private_class_method :label
 
     def self.duplicate_habtm_side?(association)
       own = association.active_record.name
