@@ -44,7 +44,7 @@ The heart of the gem. Represents a bidirectional relationship between two Active
 - `build` class method converts ActiveRecord reflection objects into Association instances
 - Skips `:through` associations; polymorphic `belongs_to` is drawn from its `as:` side
 - Normalizes both ends to the STI base class
-- **Important**: Only creates one Association object per has_and_belongs_to_many pair (`duplicate_habtm_side?` compares fully qualified class names) to avoid duplicates
+- **Important**: Every relationship is drawn once. has_many / has_one draw it with their inverse belongs_to; a belongs_to draws it only when no has_many / has_one does (`drawn_from_parent?`); of a has_and_belongs_to_many pair (matched by `habtm_pair`), only the side with the smaller `habtm_sort_key` draws it
 
 #### 2. **ERD Generator** ([lib/arerd/erd_generator.rb](lib/arerd/erd_generator.rb))
 Orchestrates the diagram generation:
@@ -64,9 +64,9 @@ Minimal Rails integration that loads rake tasks when Rails is present.
 ### Association Building Logic
 
 The `Association.build` method handles different ActiveRecord association types:
-- **has_many/has_one**: Creates Association from the "owning" side; needs a resolvable inverse (automatic or `inverse_of:`)
-- **has_and_belongs_to_many**: Creates only one Association per pair (avoids duplicates via name comparison)
-- **belongs_to**: Doesn't create an Association (the parent side draws it); warns only if no has_many / has_one points back. Its presence validation decides whether the parent side is required (`parent_multiplicity`)
+- **has_many/has_one**: Creates Association from the "owning" side with its inverse (`find_inverse`): Rails' own (automatic or `inverse_of:`), else the one belongs_to of the target with the same foreign key pointing back (the polymorphic one named by `as:`)
+- **has_and_belongs_to_many**: Pairs sides by join table and swapped foreign keys; one Association per pair, or one for a side without a pair
+- **belongs_to**: Creates an Association (parent side `nil` label, child side `:optional_many`) only when no has_many / has_one draws it. Its presence validation decides whether the parent side is required (`parent_multiplicity`)
 - **Filtered out**: `:through` associations, polymorphic associations
 
 ### Test Structure
@@ -78,7 +78,7 @@ Tests use Minitest with an in-memory SQLite database:
 
 ## Important Constraints
 
-1. **Associations need a resolvable inverse** - Rails' automatic inverse or `inverse_of:`; otherwise the gem warns (`[arerd] Model#assoc: ...`) and skips them
+1. **has_many / has_one need an inverse belongs_to** - Rails' own or one matched by foreign key; when none or several match, or `inverse_of:` names a missing association, the gem warns (`[arerd] Model#assoc: ...`) and skips them
 2. **has_many :through associations are ignored** - They're considered "virtual" associations
 3. **ApplicationRecord descendants only** - Non-abstract descendants, STI folded into the base class (`ErdGenerator.collect`); relationships to other models are omitted
 4. **Output must stay valid Mermaid** - Use `ErdGenerator.entity_id` / `ErdGenerator.escape` in templates; `test/test_mermaid_syntax.rb` checks every fixture diagram with the real parser

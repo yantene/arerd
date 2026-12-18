@@ -150,14 +150,14 @@ Os rótulos das entidades mostram o nome da classe e o nome legível do modelo, 
 
 As chaves podem ser combinadas, como `PK, FK`.
 
-As linhas de relacionamento têm o formato `Left <cardinality> Right : "association / inverse"`.
+As linhas de relacionamento têm o formato `Left <cardinality> Right : "association / inverse"`. Um relacionamento desenhado apenas a partir de um `belongs_to` tem como rótulo só o nome do `belongs_to`, e um `has_and_belongs_to_many` sem par, só o próprio nome.
 
 | Símbolo | Significado |
 | --- | --- |
 | Left `||` | Exatamente um registro pai obrigatório |
 | Left `|o` | Zero ou um registro pai opcional |
 | Left `}o` | Zero ou mais, para `has_and_belongs_to_many` |
-| Right `o{` | Zero ou mais registros filhos, para `has_many` ou `has_and_belongs_to_many` |
+| Right `o{` | Zero ou mais registros filhos, para `has_many`, `has_and_belongs_to_many` ou um `belongs_to` para o qual nenhum `has_many` ou `has_one` aponta |
 | Right `o|` | Zero ou um registro filho, para `has_one` |
 
 Os rótulos escapam `"` como `#quot;` e `#` como `#35;`, portanto podem conter quaisquer caracteres traduzidos.
@@ -170,12 +170,14 @@ Os rótulos escapam `"` como `#quot;` e `#` como `#35;`, portanto podem conter q
 - Modelos que não herdam de `ApplicationRecord`, como `ActiveStorage::Attachment`, `ActionText::RichText` e modelos do Solid Queue, não são entidades. Relacionamentos com eles são omitidos, incluindo `has_one_attached` e `has_rich_text`.
 - IDs de modelos com namespace substituem `::` por `-`. Por exemplo, `Admin::User` tem ID `Admin-User` e rótulo `Admin::User`.
 - Entidades e relacionamentos são ordenados, então a saída permanece estável entre execuções.
-- Os relacionamentos são desenhados uma vez pelo lado `has_many`, `has_one` ou `has_and_belongs_to_many`. `belongs_to` não desenha um relacionamento por si só; ele determina se o lado pai é obrigatório.
-- As associações precisam de um inverso resolvível. A detecção automática de inversos do Rails é suficiente. Para `foreign_key:` personalizado, scopes e nomes não convencionais que o Rails não consegue detectar, adicione `inverse_of:`. Associações sem inverso são ignoradas com um aviso.
+- Cada relacionamento é desenhado uma vez. Um `has_many` ou `has_one` o desenha junto com o seu `belongs_to` inverso, que determina se o lado pai é obrigatório.
+- O inverso é o que o Rails resolve, por `inverse_of:` ou automaticamente. Quando o Rails não consegue encontrá-lo, como com `class_name:` e `foreign_key:` personalizados, scopes ou autorreferências, Arerd usa o `belongs_to` do outro modelo que usa a mesma chave estrangeira e aponta de volta para o modelo. Se vários corresponderem, a associação é ignorada com um aviso; indique um em `inverse_of:`. Um `inverse_of:` que aponta para uma associação inexistente também é ignorado com um aviso.
+- Um `belongs_to` para o qual nenhum `has_many` ou `has_one` aponta é desenhado sozinho. Como não se sabe quantos filhos um pai tem, o lado filho é zero ou mais (`o{`).
+- Os dois lados de um `has_and_belongs_to_many` são pareados pela tabela de junção e pelas chaves estrangeiras, e apenas um deles desenha o relacionamento. `inverse_of:` não é necessário. Um lado sem par o desenha sozinho.
 - `has_many :through` e `has_one :through` são omitidos porque derivam de outras associações.
 - Um `belongs_to` polimórfico é desenhado a partir de cada `has_many ... as:` ou `has_one ... as:` que aponta para ele.
 - O lado pai é obrigatório (`||`) quando o Rails exige o `belongs_to`. Caso contrário, é opcional (`|o`). Arerd lê a validação de presença registrada pelo Rails, respeitando `optional:`, `required:` legado e `belongs_to_required_by_default`.
-- Os avisos vão para STDERR com o prefixo `[arerd]` e indicam o modelo e a associação. Um `belongs_to` sem um `has_many` ou `has_one` apontando de volta também gera um aviso.
+- Os avisos vão para STDERR com o prefixo `[arerd]` e indicam o modelo e a associação.
 
 Por exemplo:
 

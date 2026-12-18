@@ -24,6 +24,6 @@ erDiagram
   %> <%=
     Arerd::ErdGenerator.entity_id(association.right_model)
   %> : "<%=
-    Arerd::ErdGenerator.escape("#{association.left_association_name} / #{association.right_association_name}")
+    Arerd::ErdGenerator.escape([association.left_association_name, association.right_association_name].compact.join(" / "))
   %>"
 <%- end -%>

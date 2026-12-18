@@ -31,3 +31,16 @@ module MermaidParser
     JSON.parse(stdout).to_h { |result| [result["name"], result["error"]] }
   end
 end
+
+# assert_valid_mermaid for tests that render diagrams of their own fixtures.
+module MermaidAssertions
+  def assert_valid_mermaid(source)
+    unless MermaidParser.available?
+      flunk "Mermaid parser is not installed (run `npm ci` in test/mermaid)" if MermaidParser.required?
+      skip "Mermaid parser is not installed (run `npm ci` in test/mermaid)"
+    end
+
+    error = MermaidParser.parse("diagram" => source)["diagram"]
+    assert_nil error, "#{error}\n\n#{source}"
+  end
+end

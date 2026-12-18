@@ -35,8 +35,9 @@ describe "has_and_belongs_to_many pairing" do
     associations, err = build([HpCourse, HpStudent])
 
     assert_equal 1, associations.size
-    assert_equal [HpStudent, :hp_courses, HpCourse, :hp_students],
-      associations.map { |a| [a.left_model, a.left_association_name, a.right_model, a.right_association_name] }.first
+    association = associations.first
+    assert_equal [HpCourse, HpStudent], [association.left_model, association.right_model].sort_by(&:name)
+    assert_equal %i[hp_courses hp_students], [association.left_association_name, association.right_association_name].sort
     assert_empty err
   end
 end
