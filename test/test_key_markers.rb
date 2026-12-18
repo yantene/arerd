@@ -10,7 +10,7 @@ describe "key markers and notes" do
   end
 
   def attribute_line(entity, column)
-    block = mermaid[/^  #{Regexp.escape(entity)}\[.*?\n  \}/m] or flunk "entity #{entity} not found"
+    block = mermaid[/^  "#{Regexp.escape(entity)}"\[.*?\n  \}/m] or flunk "entity #{entity} not found"
     block.lines.find { |line| line.split[1] == column }&.strip or flunk "column #{entity}.#{column} not found"
   end
 

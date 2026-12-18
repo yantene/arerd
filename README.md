@@ -81,13 +81,13 @@ end
 
 ```mermaid
 erDiagram
-  Community["Community (Community)"] {
+  "Community"["Community (Community)"] {
     integer id PK "Id"
     string name "Name"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Notification["Notification (Notification)"] {
+  "Notification"["Notification (Notification)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     integer sender_id FK "Sender (nullable, indexed)"
@@ -95,7 +95,7 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Post["Post (Post)"] {
+  "Post"["Post (Post)"] {
     integer id PK "Id"
     string title "Title"
     text body "Body"
@@ -103,14 +103,14 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Profile["Profile (Profile)"] {
+  "Profile"["Profile (Profile)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     string bio "Bio (nullable)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Tag["Tag (Tag)"] {
+  "Tag"["Tag (Tag)"] {
     integer id PK "Id"
     string name "Name"
     string taggable_type "Taggable type (indexed)"
@@ -118,20 +118,20 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  User["User (User)"] {
+  "User"["User (User)"] {
     integer id PK "Id"
     string name UK "Name (indexed)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
 
-  Community }o--o{ User : "users / communities"
-  Post ||--o{ Tag : "tags / taggable"
-  User ||--o{ Notification : "notifications / user"
-  User |o--o{ Notification : "sent_notifications / sender"
-  User ||--o{ Post : "posts / user"
-  User ||--o| Profile : "profile / user"
-  User ||--o{ Tag : "tags / taggable"
+  "Community" }o--o{ "User" : "users / communities"
+  "Post" ||--o{ "Tag" : "tags / taggable"
+  "User" ||--o{ "Notification" : "notifications / user"
+  "User" |o--o{ "Notification" : "sent_notifications / sender"
+  "User" ||--o{ "Post" : "posts / user"
+  "User" ||--o| "Profile" : "profile / user"
+  "User" ||--o{ "Tag" : "tags / taggable"
 ```
 
 ## Reading the diagram
@@ -166,7 +166,7 @@ Labels escape `"` as `#quot;` and `#` as `#35;`, so translated labels may contai
 - Models whose table does not exist, such as a model whose migration has not run yet, are left out with a warning, together with their relationships. The rest of the diagram is still printed.
 - Single Table Inheritance produces one entity per table, named after the base class. Associations declared on a subclass are drawn from the base class entity, and the foreign keys of their `belongs_to` are marked `FK` there.
 - Models that do not inherit from `ApplicationRecord`, such as `ActiveStorage::Attachment`, `ActionText::RichText`, and Solid Queue models, are not entities. Relationships to them are omitted, including `has_one_attached` and `has_rich_text`.
-- Namespaced model IDs replace `::` with `-`. For example, `Admin::User` has ID `Admin-User` and label `Admin::User`.
+- Namespaced model IDs replace `::` with `-`. For example, `Admin::User` has ID `Admin-User` and label `Admin::User`. IDs are always quoted, so models named like Mermaid keywords, such as `Style` or `End`, are fine.
 - Entities and relationships are sorted, so output is stable between runs.
 - Each relationship is drawn once. A `has_many` or `has_one` draws it together with its inverse `belongs_to`, which determines whether the parent side is required.
 - The inverse is the one Rails resolves, through `inverse_of:` or automatically. When Rails cannot find it, as with custom `class_name:` and `foreign_key:`, scopes, or self-references, Arerd takes the `belongs_to` of the other model that uses the same foreign key and points back to the model. If several do, the association is skipped with a warning; name one in `inverse_of:`. An `inverse_of:` that names a missing association is also skipped with a warning.
@@ -199,7 +199,7 @@ ja:
         name: 名前
 ```
 
-This gives `User["User (ユーザー)"]` and `string name UK "名前 (indexed)"`.
+This gives `"User"["User (ユーザー)"]` and `string name UK "名前 (indexed)"`.
 
 ## Keeping the diagram up to date in CI
 

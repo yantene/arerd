@@ -83,13 +83,13 @@ end
 
 ```mermaid
 erDiagram
-  Community["Community (Community)"] {
+  "Community"["Community (Community)"] {
     integer id PK "Id"
     string name "Name"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Notification["Notification (Notification)"] {
+  "Notification"["Notification (Notification)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     integer sender_id FK "Sender (nullable, indexed)"
@@ -97,7 +97,7 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Post["Post (Post)"] {
+  "Post"["Post (Post)"] {
     integer id PK "Id"
     string title "Title"
     text body "Body"
@@ -105,14 +105,14 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Profile["Profile (Profile)"] {
+  "Profile"["Profile (Profile)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     string bio "Bio (nullable)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Tag["Tag (Tag)"] {
+  "Tag"["Tag (Tag)"] {
     integer id PK "Id"
     string name "Name"
     string taggable_type "Taggable type (indexed)"
@@ -120,20 +120,20 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  User["User (User)"] {
+  "User"["User (User)"] {
     integer id PK "Id"
     string name UK "Name (indexed)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
 
-  Community }o--o{ User : "users / communities"
-  Post ||--o{ Tag : "tags / taggable"
-  User ||--o{ Notification : "notifications / user"
-  User |o--o{ Notification : "sent_notifications / sender"
-  User ||--o{ Post : "posts / user"
-  User ||--o| Profile : "profile / user"
-  User ||--o{ Tag : "tags / taggable"
+  "Community" }o--o{ "User" : "users / communities"
+  "Post" ||--o{ "Tag" : "tags / taggable"
+  "User" ||--o{ "Notification" : "notifications / user"
+  "User" |o--o{ "Notification" : "sent_notifications / sender"
+  "User" ||--o{ "Post" : "posts / user"
+  "User" ||--o| "Profile" : "profile / user"
+  "User" ||--o{ "Tag" : "tags / taggable"
 ```
 
 ## 図の読み方
@@ -168,7 +168,7 @@ erDiagram
 - マイグレーション前のモデルなど、テーブルが存在しないモデルは警告を出して除外し、そのモデルとの関係も除外します。残りのモデルの図は出力されます。
 - Single Table Inheritance ではテーブルごとに 1 つのエンティティを生成し、基底クラスの名前を付けます。サブクラスで宣言された関連は基底クラスのエンティティから描画し、その `belongs_to` の外部キーにも基底クラスのエンティティで `FK` を付けます。
 - `ActiveStorage::Attachment`、`ActionText::RichText`、Solid Queue のモデルなど、`ApplicationRecord` を継承しないモデルはエンティティになりません。それらへの関連も `has_one_attached` と `has_rich_text` を含めて省略されます。
-- 名前空間付きモデルの ID では `::` を `-` に置き換えます。たとえば `Admin::User` の ID は `Admin-User`、ラベルは `Admin::User` です。
+- 名前空間付きモデルの ID では `::` を `-` に置き換えます。たとえば `Admin::User` の ID は `Admin-User`、ラベルは `Admin::User` です。ID は常に引用符でくくるため、`Style` や `End` のように Mermaid のキーワードと同じ名前のモデルも扱えます。
 - エンティティと関係はソートされるため、実行間で出力が安定します。
 - 関係は一度だけ描画します。`has_many` または `has_one` が、その inverse である `belongs_to` と組にして描画し、`belongs_to` は親側が必須かどうかを決定します。
 - inverse は Rails が `inverse_of:` または自動検出で解決したものを使います。カスタムの `class_name:` と `foreign_key:`、scope、自己参照など Rails が検出できない場合は、相手のモデルの `belongs_to` のうち、同じ外部キーを使い、かつ元のモデルを指すものを inverse とみなします。該当するものが複数ある場合は警告を出して省略するので、`inverse_of:` でどれか 1 つを指定してください。存在しない関連を指す `inverse_of:` も警告を出して省略します。
@@ -201,7 +201,7 @@ ja:
         name: 名前
 ```
 
-これにより `User["User (ユーザー)"]` と `string name UK "名前 (indexed)"` が出力されます。
+これにより `"User"["User (ユーザー)"]` と `string name UK "名前 (indexed)"` が出力されます。
 
 ## CI で図を最新に保つ
 

@@ -16,6 +16,14 @@ module Arerd
       model.name.gsub("::", "-")
     end
 
+    # The entity ID as written in the diagram: always quoted, because an
+    # unquoted ID that Mermaid reads as a keyword (Style, Class, End, Many,
+    # One, To, ..., also as the first part of Style-Color) breaks the whole
+    # diagram. Quoted and unquoted IDs name the same entity.
+    def self.entity_ref(model)
+      %("#{entity_id(model)}")
+    end
+
     # Makes text safe inside a double-quoted Mermaid string. Mermaid decodes
     # entity codes like #quot; there, so "#" is encoded first (#35;) to keep
     # a literal "#lt;" from turning into "<". Line breaks become spaces.

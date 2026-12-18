@@ -173,7 +173,7 @@ describe "associations whose inverse Rails cannot find" do
     city = collected[:associations].find { |a| a.right_model == IfCity }
     assert_equal :one, city.left_side_multiplicity
     assert_equal :optional_many, city.right_side_multiplicity
-    assert_includes Arerd::ErdGenerator.generate_mermaid(**collected), %(IfCountry ||--o{ IfCity : "if_country")
+    assert_includes Arerd::ErdGenerator.generate_mermaid(**collected), %("IfCountry" ||--o{ "IfCity" : "if_country")
   end
 
   it "warns about a has_many that matches several belongs_to and leaves it to them" do

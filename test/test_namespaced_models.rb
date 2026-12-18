@@ -21,8 +21,8 @@ describe "namespaced models" do
   end
 
   it "uses Mermaid-safe entity IDs and keeps the class name in the label" do
-    assert_includes mermaid, %(Admin-User["Admin::User (User)"] {)
-    assert_includes mermaid, %(Admin-User ||--o{ Admin-Role : "roles / user")
+    assert_includes mermaid, %("Admin-User"["Admin::User (User)"] {)
+    assert_includes mermaid, %("Admin-User" ||--o{ "Admin-Role" : "roles / user")
     refute_match(/^\s*Admin::/, mermaid)
   end
 

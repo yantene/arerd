@@ -81,7 +81,7 @@ Tests use Minitest with an in-memory SQLite database:
 1. **has_many / has_one need an inverse belongs_to** - Rails' own or one matched by foreign key; when none or several match, or `inverse_of:` names a missing association, the gem warns (`[arerd] Model#assoc: ...`) and skips them
 2. **has_many :through associations are ignored** - They're considered "virtual" associations
 3. **ApplicationRecord descendants only** - Non-abstract descendants, STI folded into the base class (`ErdGenerator.collect`); relationships to other models are omitted
-4. **Output must stay valid Mermaid** - Use `ErdGenerator.entity_id` / `ErdGenerator.escape` in templates; `test/test_mermaid_syntax.rb` checks every fixture diagram with the real parser
+4. **Output must stay valid Mermaid** - Use `ErdGenerator.entity_ref` (quoted `entity_id`) / `ErdGenerator.escape` in templates; `test/test_mermaid_syntax.rb` checks every fixture diagram with the real parser
 5. **README translations** - `README.md` is authoritative; `README.ja.md`, `README.pt-BR.md`, `README.es.md` must be updated alongside it, keeping code blocks identical
 
 ## StandardRB Linting

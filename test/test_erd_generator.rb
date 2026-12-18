@@ -60,9 +60,9 @@ describe Arerd::ErdGenerator do
         associations = Arerd::Association.build_associations_from_models(MODELS)
         mermaid = Arerd::ErdGenerator.generate_mermaid(models: MODELS, associations: associations)
 
-        assert_includes mermaid, "User[\"User (ユーザー)\"]", "Should contain Japanese translation in entity definition"
-        assert_includes mermaid, "Post[\"Post (投稿)\"]", "Should contain Japanese translation for Post entity"
-        assert_includes mermaid, "Profile[\"Profile (プロフィール)\"]", "Should contain Japanese translation for Profile entity"
+        assert_includes mermaid, "\"User\"[\"User (ユーザー)\"]", "Should contain Japanese translation in entity definition"
+        assert_includes mermaid, "\"Post\"[\"Post (投稿)\"]", "Should contain Japanese translation for Post entity"
+        assert_includes mermaid, "\"Profile\"[\"Profile (プロフィール)\"]", "Should contain Japanese translation for Profile entity"
       ensure
         I18n.locale = original_locale
       end
@@ -93,7 +93,7 @@ describe Arerd::ErdGenerator do
         associations = Arerd::Association.build_associations_from_models(MODELS)
         mermaid = Arerd::ErdGenerator.generate_mermaid(models: MODELS, associations: associations)
 
-        assert_includes mermaid, "Tag[\"Tag (タグ)\"]", "Should contain Japanese translation for Tag entity"
+        assert_includes mermaid, "\"Tag\"[\"Tag (タグ)\"]", "Should contain Japanese translation for Tag entity"
       ensure
         I18n.locale = original_locale
       end

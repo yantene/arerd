@@ -83,13 +83,13 @@ end
 
 ```mermaid
 erDiagram
-  Community["Community (Community)"] {
+  "Community"["Community (Community)"] {
     integer id PK "Id"
     string name "Name"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Notification["Notification (Notification)"] {
+  "Notification"["Notification (Notification)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     integer sender_id FK "Sender (nullable, indexed)"
@@ -97,7 +97,7 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Post["Post (Post)"] {
+  "Post"["Post (Post)"] {
     integer id PK "Id"
     string title "Title"
     text body "Body"
@@ -105,14 +105,14 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Profile["Profile (Profile)"] {
+  "Profile"["Profile (Profile)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     string bio "Bio (nullable)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Tag["Tag (Tag)"] {
+  "Tag"["Tag (Tag)"] {
     integer id PK "Id"
     string name "Name"
     string taggable_type "Taggable type (indexed)"
@@ -120,20 +120,20 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  User["User (User)"] {
+  "User"["User (User)"] {
     integer id PK "Id"
     string name UK "Name (indexed)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
 
-  Community }o--o{ User : "users / communities"
-  Post ||--o{ Tag : "tags / taggable"
-  User ||--o{ Notification : "notifications / user"
-  User |o--o{ Notification : "sent_notifications / sender"
-  User ||--o{ Post : "posts / user"
-  User ||--o| Profile : "profile / user"
-  User ||--o{ Tag : "tags / taggable"
+  "Community" }o--o{ "User" : "users / communities"
+  "Post" ||--o{ "Tag" : "tags / taggable"
+  "User" ||--o{ "Notification" : "notifications / user"
+  "User" |o--o{ "Notification" : "sent_notifications / sender"
+  "User" ||--o{ "Post" : "posts / user"
+  "User" ||--o| "Profile" : "profile / user"
+  "User" ||--o{ "Tag" : "tags / taggable"
 ```
 
 ## Como ler o diagrama
@@ -168,7 +168,7 @@ Os rótulos escapam `"` como `#quot;` e `#` como `#35;`, portanto podem conter q
 - Modelos cuja tabela não existe, como um modelo cuja migração ainda não foi executada, são deixados de fora com um aviso, junto com seus relacionamentos. O restante do diagrama continua sendo gerado.
 - Single Table Inheritance produz uma entidade por tabela, nomeada conforme a classe base. Associações declaradas em uma subclasse são desenhadas a partir da entidade da classe base, onde as chaves estrangeiras dos seus `belongs_to` também são marcadas como `FK`.
 - Modelos que não herdam de `ApplicationRecord`, como `ActiveStorage::Attachment`, `ActionText::RichText` e modelos do Solid Queue, não são entidades. Relacionamentos com eles são omitidos, incluindo `has_one_attached` e `has_rich_text`.
-- IDs de modelos com namespace substituem `::` por `-`. Por exemplo, `Admin::User` tem ID `Admin-User` e rótulo `Admin::User`.
+- IDs de modelos com namespace substituem `::` por `-`. Por exemplo, `Admin::User` tem ID `Admin-User` e rótulo `Admin::User`. Os IDs sempre ficam entre aspas, então modelos com nomes de palavras-chave do Mermaid, como `Style` ou `End`, funcionam.
 - Entidades e relacionamentos são ordenados, então a saída permanece estável entre execuções.
 - Cada relacionamento é desenhado uma vez. Um `has_many` ou `has_one` o desenha junto com o seu `belongs_to` inverso, que determina se o lado pai é obrigatório.
 - O inverso é o que o Rails resolve, por `inverse_of:` ou automaticamente. Quando o Rails não consegue encontrá-lo, como com `class_name:` e `foreign_key:` personalizados, scopes ou autorreferências, Arerd usa o `belongs_to` do outro modelo que usa a mesma chave estrangeira e aponta de volta para o modelo. Se vários corresponderem, a associação é ignorada com um aviso; indique um em `inverse_of:`. Um `inverse_of:` que aponta para uma associação inexistente também é ignorado com um aviso.
@@ -201,7 +201,7 @@ ja:
         name: 名前
 ```
 
-Isso resulta em `User["User (ユーザー)"]` e `string name UK "名前 (indexed)"`.
+Isso resulta em `"User"["User (ユーザー)"]` e `string name UK "名前 (indexed)"`.
 
 ## Como manter o diagrama atualizado na CI
 

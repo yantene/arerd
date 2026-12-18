@@ -16,7 +16,7 @@ describe "Mermaid escaping" do
   end
 
   it "escapes double quotes, # and line breaks in labels" do
-    assert_includes mermaid, %(Gadget["Gadget (Gadget #quot;G#35;1#quot;)"] {)
+    assert_includes mermaid, %("Gadget"["Gadget (Gadget #quot;G#35;1#quot;)"] {)
     assert_equal %(string label "Label #quot;L#quot; a#35;lt;b second line (nullable)"), attribute_line("label")
   end
 
@@ -28,6 +28,6 @@ describe "Mermaid escaping" do
     )
     output = Arerd::ErdGenerator.generate_mermaid(models: [Gadget], associations: [association])
 
-    assert_includes output, %(Gadget ||--o{ Gadget : "say #quot;hi#quot; / x")
+    assert_includes output, %("Gadget" ||--o{ "Gadget" : "say #quot;hi#quot; / x")
   end
 end
