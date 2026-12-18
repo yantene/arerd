@@ -31,10 +31,26 @@ module Arerd
     def self.collect_models_and_associations
       Rails.application.eager_load!
 
-      models = ApplicationRecord.descendants.sort_by(&:name)
+      collect(ApplicationRecord.descendants)
+    end
+
+    # Turns model classes into the entities and relationships of the diagram.
+    #
+    # - Abstract classes have no table and are skipped.
+    # - STI subclasses share their base class's table, so only the base class
+    #   becomes an entity. Associations declared on a subclass are drawn from
+    #   the base class entity (see Association.build).
+    # - Relationships whose other end is not an entity of the diagram (e.g.
+    #   ActiveStorage::Attachment, which does not inherit ApplicationRecord)
+    #   are omitted.
+    def self.collect(classes)
+      concrete = classes.reject(&:abstract_class?)
+      models = concrete.map(&:base_class).uniq.sort_by(&:name)
 
       associations = Arerd::Association
-        .build_associations_from_models(models)
+        .build_associations_from_models(concrete)
+        .select { |association| models.include?(association.left_model) && models.include?(association.right_model) }
+        .uniq(&:sort_key)
         .sort
 
       {models:, associations:}
