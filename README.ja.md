@@ -164,7 +164,7 @@ erDiagram
 
 ## 含まれるもの
 
-- Arerd は Rails アプリケーションを eager load し、`ApplicationRecord` の非 abstract な子孫をすべて含めます。abstract クラスは除外します。
+- Arerd は Rails アプリケーションを eager load し、`ApplicationRecord` の非 abstract な子孫をすべて含めます。abstract クラスは除外しますが、そこで宣言された関連は、それを継承する各モデルの関連として描画します。
 - マイグレーション前のモデルなど、テーブルが存在しないモデルは警告を出して除外し、そのモデルとの関係も除外します。残りのモデルの図は出力されます。
 - Single Table Inheritance ではテーブルごとに 1 つのエンティティを生成し、基底クラスの名前を付けます。サブクラスで宣言された関連は基底クラスのエンティティから描画し、その `belongs_to` の外部キーにも基底クラスのエンティティで `FK` を付けます。
 - `ActiveStorage::Attachment`、`ActionText::RichText`、Solid Queue のモデルなど、`ApplicationRecord` を継承しないモデルはエンティティになりません。それらへの関連も `has_one_attached` と `has_rich_text` を含めて省略されます。
