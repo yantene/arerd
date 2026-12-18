@@ -18,9 +18,9 @@ erDiagram
   <%=
     Arerd::ErdGenerator.entity_id(association.left_model)
   %> <%=
-    { one: "||", many: "}o", optional_one: "|o", optional_many: "}o" }[association.left_side_multiplicity]
+    { one: "||", optional_one: "|o", optional_many: "}o" }.fetch(association.left_side_multiplicity)
   %>--<%=
-    { one: "||", many: "o{", optional_one: "o|", optional_many: "o{" }[association.right_side_multiplicity]
+    { one: "||", optional_one: "o|", optional_many: "o{" }.fetch(association.right_side_multiplicity)
   %> <%=
     Arerd::ErdGenerator.entity_id(association.right_model)
   %> : "<%=

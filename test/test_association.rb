@@ -130,6 +130,27 @@ describe Arerd::Association do
     end
   end
 
+  describe ".new" do
+    def build_with(multiplicity)
+      Arerd::Association.new(
+        left_model: User, left_key: "id", left_association_name: :posts,
+        right_model: Post, right_key: "user_id", right_association_name: :user,
+        left_side_multiplicity: multiplicity, right_side_multiplicity: :optional_many
+      )
+    end
+
+    it "accepts the multiplicities the template draws" do
+      %i[one optional_one optional_many].each { |multiplicity| build_with(multiplicity) }
+    end
+
+    it "rejects other multiplicities instead of drawing an invalid line" do
+      %i[bogus many].each do |multiplicity|
+        error = assert_raises(ArgumentError) { build_with(multiplicity) }
+        assert_includes error.message, multiplicity.inspect
+      end
+    end
+  end
+
   describe ".build_associations_from_models" do
     it "builds associations from all models" do
       associations = Arerd::Association.build_associations_from_models(MODELS)

@@ -8,6 +8,10 @@ module Arerd
       :right_model, :right_key, :right_association_name,
       :left_side_multiplicity, :right_side_multiplicity
 
+    # The multiplicities the template has a Mermaid symbol for: exactly one,
+    # zero or one, and zero or more.
+    VALID_MULTIPLICITIES = %i[one optional_one optional_many].freeze
+
     def initialize(
       left_model:,
       left_key:,
@@ -18,6 +22,12 @@ module Arerd
       left_side_multiplicity:,
       right_side_multiplicity:
     )
+      [left_side_multiplicity, right_side_multiplicity].each do |multiplicity|
+        next if VALID_MULTIPLICITIES.include?(multiplicity)
+
+        raise ArgumentError, "unknown multiplicity #{multiplicity.inspect} (expected one of #{VALID_MULTIPLICITIES.map(&:inspect).join(", ")})"
+      end
+
       @left_model = left_model
       @left_key = left_key
       @left_association_name = left_association_name
