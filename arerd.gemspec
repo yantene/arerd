@@ -21,11 +21,11 @@ Gem::Specification.new do |spec|
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
   spec.metadata["changelog_uri"] = "#{spec.homepage}/releases"
 
-  # Specify which files should be added to the gem when it is released.
-  # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
+  # Ship only the library, the READMEs and the license; development files
+  # (CI, devcontainer, gemfiles, lockfile, tests) stay out of the gem.
   spec.files = Dir.chdir(__dir__) do
-    `git ls-files -z`.split("\x0").reject do |f|
-      (f == __FILE__) || f.match(%r{\A(?:(?:bin|test|spec|features)/|\.(?:git|travis|circleci)|appveyor)})
+    `git ls-files -z`.split("\x0").select do |f|
+      f.start_with?("lib/") || f == "LICENSE" || f.match?(/\AREADME(\.[A-Za-z-]+)?\.md\z/)
     end
   end
   spec.bindir = "exe"

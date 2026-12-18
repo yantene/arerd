@@ -9,6 +9,14 @@ jobs:
   release:
     runs-on: ubuntu-latest
 
+    # Trusted Publishing: RubyGems.org exchanges the GitHub OIDC token for a
+    # short-lived API key, so no long-lived secret is stored in the repository.
+    # The trusted publisher on RubyGems.org must name this repository and the
+    # workflow file release.yml.
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -18,10 +26,19 @@ jobs:
         with:
           bundler-cache: true
 
+      - name: Check that the tag matches the gem version
+        run: |
+          version=$(ruby -Ilib -e 'require "arerd/version"; print Arerd::VERSION')
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match Arerd::VERSION ${version}"
+            exit 1
+          fi
+
       - name: Build gem
         run: gem build arerd.gemspec
 
+      - name: Configure RubyGems credentials
+        uses: rubygems/configure-rubygems-credentials@v2.2.0
+
       - name: Publish to RubyGems
-        env:
-          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
         run: gem push arerd-*.gem
