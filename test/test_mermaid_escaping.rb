@@ -4,7 +4,10 @@ require "test_helper"
 require_relative "support/mermaid_parser"
 
 ActiveRecord::Schema.define do
-  create_table(:es_discounts) { |t| t.integer :rate }
+  create_table(:es_discounts) do |t|
+    t.integer :rate
+    t.string :code
+  end
 end
 
 # Inherits ActiveRecord::Base to stay out of ApplicationRecord.descendants.
@@ -13,7 +16,7 @@ end
 
 I18n.backend.store_translations(:en, activerecord: {
   models: {es_discount: "Discount (%) a\\b"},
-  attributes: {es_discount: {rate: "Rate (%) c\\d"}}
+  attributes: {es_discount: {rate: "Rate (%) c\\d", code: "Code ```x``` `y`"}}
 })
 
 describe "Mermaid escaping" do
@@ -42,6 +45,13 @@ describe "Mermaid escaping" do
     assert_includes output, %("EsDiscount"["EsDiscount (Discount (#37;) a#92;b)"] {)
     assert_includes output, %(integer rate "Rate (#37;) c#92;d (nullable)")
     assert_valid_mermaid output
+  end
+
+  it "escapes backquotes, which Mermaid reads as Markdown and which can close a Markdown fence" do
+    output = Arerd::ErdGenerator.generate_markdown(models: [EsDiscount], associations: [])
+
+    assert_includes output, %(string code "Code #96;#96;#96;x#96;#96;#96; #96;y#96; (nullable)")
+    assert_equal 2, output.lines.count { |line| line.start_with?("```") }
   end
 
   it "escapes labels of relationships" do
