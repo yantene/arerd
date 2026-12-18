@@ -28,7 +28,9 @@ module Arerd
     # entity codes like #quot; there, so "#" is encoded first (#35;) to keep
     # a literal "#lt;" from turning into "<". "%" and "\\" break an entity
     # label, and "`" is read as Markdown (and "```" would close the fence of
-    # db:erd:markdown), so they are encoded too. Line breaks become spaces.
+    # db:erd:markdown), and two "~" in an attribute label are read as a
+    # generic type, so they are encoded too. Line breaks and vertical tabs
+    # become spaces.
     def self.escape(text)
       text.to_s
         .gsub("#", "#35;")
@@ -36,7 +38,8 @@ module Arerd
         .gsub("%", "#37;")
         .gsub("\\", "#92;")
         .gsub("`", "#96;")
-        .gsub(/\r\n|\r|\n/, " ")
+        .gsub("~", "#126;")
+        .gsub(/\r\n|[\r\n\v]/, " ")
     end
 
     def self.generate_markdown(models:, associations:)

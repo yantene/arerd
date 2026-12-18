@@ -7,6 +7,7 @@ ActiveRecord::Schema.define do
   create_table(:es_discounts) do |t|
     t.integer :rate
     t.string :code
+    t.integer :band, null: false
   end
 end
 
@@ -16,7 +17,7 @@ end
 
 I18n.backend.store_translations(:en, activerecord: {
   models: {es_discount: "Discount (%) a\\b"},
-  attributes: {es_discount: {rate: "Rate (%) c\\d", code: "Code ```x``` `y`"}}
+  attributes: {es_discount: {rate: "Rate (%) c\\d", code: "Code ```x``` `y`", band: "0~17 or 18~64"}}
 })
 
 describe "Mermaid escaping" do
@@ -52,6 +53,17 @@ describe "Mermaid escaping" do
 
     assert_includes output, %(string code "Code #96;#96;#96;x#96;#96;#96; #96;y#96; (nullable)")
     assert_equal 2, output.lines.count { |line| line.start_with?("```") }
+  end
+
+  it "escapes ~, of which two make Mermaid read a generic type" do
+    output = Arerd::ErdGenerator.generate_mermaid(models: [EsDiscount], associations: [])
+
+    assert_includes output, %(integer band "0#126;17 or 18#126;64")
+    assert_valid_mermaid output
+  end
+
+  it "turns a vertical tab into a space, like a line break" do
+    assert_equal "a b", Arerd::ErdGenerator.escape("a\vb")
   end
 
   it "escapes labels of relationships" do

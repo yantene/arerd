@@ -158,7 +158,7 @@ Relationship lines have the form `Left <cardinality> Right : "association / inve
 | Right `o{` | Zero or more children, for `has_many`, `has_and_belongs_to_many`, or a `belongs_to` that no `has_many` or `has_one` points back to |
 | Right `o|` | Zero or one child, for `has_one` |
 
-Labels escape `"` as `#quot;`, `#` as `#35;`, `%` as `#37;`, `\` as `#92;`, and `` ` `` as `#96;`, so translated labels may contain any characters.
+Labels escape `"` as `#quot;`, `#` as `#35;`, `%` as `#37;`, `\` as `#92;`, `` ` `` as `#96;`, and `~` as `#126;`, so translated labels may contain any characters.
 
 ## What is included
 
