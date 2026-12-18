@@ -30,7 +30,9 @@ module Arerd
     # Names Mermaid accepts as attribute names: a letter or "_", then
     # letters, digits, "_", "-" and ".". A space or a leading digit breaks
     # the whole diagram, and quoting the name does not help.
-    MERMAID_NAME = /\A[\p{L}_][\p{L}\p{M}\p{Nd}_.-]*\z/
+    # Of the letters, Mermaid rejects only "ª" and "º" (checked over the
+    # whole Basic Multilingual Plane).
+    MERMAID_NAME = /\A(?![ªº])[\p{L}_](?:(?![ªº])[\p{L}\p{M}\p{Nd}_.-])*\z/
 
     # Mermaid reads these as key markers wherever they stand, so a column
     # named like them (in any case) breaks the attribute line.
@@ -104,7 +106,7 @@ module Arerd
         names.to_h do |column_name|
           next [column_name, column_name] if mermaid_name?(column_name)
 
-          base = column_name.gsub(/[^\p{L}\p{M}\p{Nd}_]/, "_")
+          base = column_name.gsub(/[^\p{L}\p{M}\p{Nd}_]|[ªº]/, "_")
           base = "_#{base}" unless base.match?(/\A[\p{L}_]/) && !base.match?(KEY_MARKER_NAME)
           name = base
           suffix = 1

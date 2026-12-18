@@ -18,6 +18,8 @@ ActiveRecord::Schema.define do
     t.string "pk"
     t.string "FK"
     t.string "Uk"
+    t.string "nº"
+    t.string "1ª"
   end
 end
 
@@ -65,6 +67,11 @@ describe "column names" do
     assert_includes attribute_lines, %(string _pk "Pk (column: pk, nullable)")
     assert_includes attribute_lines, %(string _FK "Fk (column: FK, nullable)")
     assert_includes attribute_lines, %(string _Uk "Uk (column: Uk, nullable)")
+  end
+
+  it "renames columns with º or ª, the only letters Mermaid rejects" do
+    assert_includes attribute_lines, %(string n_ "Nº (column: nº, nullable)")
+    assert_includes attribute_lines, %(string _1_ "1ª (column: 1ª, nullable)")
   end
 
   it "escapes the column name in the comment" do
