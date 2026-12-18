@@ -6,9 +6,9 @@ erDiagram
     <%- notes = entity.notes(column) -%>
     <%= [
       entity.type(column),
-      column.name,
+      entity.name(column),
       (entity.keys(column).join(", ") unless entity.keys(column).empty?),
-      "\"#{Arerd::ErdGenerator.escape(model.human_attribute_name(column.name))}#{" (#{notes.join(", ")})" unless notes.empty?}\""
+      "\"#{Arerd::ErdGenerator.escape("#{entity.label(column)}#{" (#{notes.join(", ")})" unless notes.empty?}")}\""
     ].compact.join(" ") %>
   <%- end -%>
   }
@@ -18,12 +18,12 @@ erDiagram
   <%=
     Arerd::ErdGenerator.entity_id(association.left_model)
   %> <%=
-    { one: "||", many: "}o", optional_one: "|o", optional_many: "}o" }[association.left_side_multiplicity]
+    { one: "||", optional_one: "|o", optional_many: "}o" }.fetch(association.left_side_multiplicity)
   %>--<%=
-    { one: "||", many: "o{", optional_one: "o|", optional_many: "o{" }[association.right_side_multiplicity]
+    { one: "||", optional_one: "o|", optional_many: "o{" }.fetch(association.right_side_multiplicity)
   %> <%=
     Arerd::ErdGenerator.entity_id(association.right_model)
   %> : "<%=
-    Arerd::ErdGenerator.escape("#{association.left_association_name} / #{association.right_association_name}")
+    Arerd::ErdGenerator.escape([association.left_association_name, association.right_association_name].compact.join(" / "))
   %>"
 <%- end -%>

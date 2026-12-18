@@ -25,11 +25,12 @@ end
 
 class WarnChild < ActiveRecord::Base
   belongs_to :warn_parent, inverse_of: :warn_children
-  belongs_to :orphan_parent # OrphanParent declares no has_many back
+  belongs_to :orphan_parent # OrphanParent declares no has_many with it as inverse
   belongs_to :owner, polymorphic: true, inverse_of: :owned_children
 end
 
 class OrphanParent < ActiveRecord::Base
+  has_many :lonely_children, class_name: "WarnChild", foreign_key: :warn_parent_id # whose belongs_to points to WarnParent
 end
 
 describe "Association.build warnings" do
@@ -55,12 +56,11 @@ describe "Association.build warnings" do
     assert_match(/WarnChild/, err)
   end
 
-  it "says that inverse_of: false disables the inverse" do
+  it "matches the belongs_to of the same foreign key when inverse_of: false disables the inverse" do
     association, err = build(WarnParent, :uninverted_children)
 
-    assert_nil association
-    assert_match(/WarnParent#uninverted_children/, err)
-    assert_match(/inverse_of: false/, err)
+    assert_equal :warn_parent, association.right_association_name
+    assert_empty err
   end
 
   it "skips an association to a class that does not exist instead of crashing" do
@@ -77,12 +77,19 @@ describe "Association.build warnings" do
     assert_empty err
   end
 
-  it "warns about a belongs_to that no has_many / has_one points back to" do
+  it "draws a belongs_to that no has_many / has_one points back to, without warning" do
     association, err = build(WarnChild, :orphan_parent)
 
+    assert_equal [OrphanParent, nil, WarnChild, :orphan_parent],
+      [association.left_model, association.left_association_name, association.right_model, association.right_association_name]
+    assert_empty err
+  end
+
+  it "says why a has_many is skipped when no belongs_to points back to it" do
+    association, err = build(OrphanParent, :lonely_children)
+
     assert_nil association
-    assert_match(/WarnChild#orphan_parent/, err)
-    assert_match(/OrphanParent/, err)
+    assert_match(/OrphanParent#lonely_children: skipped, no belongs_to of WarnChild with foreign key warn_parent_id/, err)
   end
 
   it "does not warn about a polymorphic belongs_to; the as: side draws it" do

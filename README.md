@@ -136,26 +136,26 @@ erDiagram
 
 ## Reading the diagram
 
-Entity labels show the class name and human model name, such as `User (User)` or `User (ユーザー)`. Attribute lines show the Active Record type, column name, keys, and human attribute name with notes. Unknown Active Record types use a Mermaid-safe form of the SQL type, for example `geometry(4326)` becomes `geometry_4326`.
+Entity labels show the class name and human model name, such as `User (User)` or `User (ユーザー)`. Attribute lines show the Active Record type, column name, keys, and human attribute name with notes. Unknown Active Record types use a Mermaid-safe form of the SQL type, for example `geometry(4326)` becomes `geometry_4326`. Column names that Mermaid does not accept, such as `full name` or `2fa`, are shown as Mermaid-safe names such as `full_name` and `_2fa` (with a suffix such as `_2` if another column already has that name), and the note `column: full name` keeps the column name.
 
 | Key or note | Meaning |
 | --- | --- |
 | `PK` | Primary key, including every column of a composite primary key |
 | `FK` | Foreign key of a `belongs_to`, including composite foreign keys |
-| `UK` | Unique index on exactly that column |
+| `UK` | Unique index on exactly that column. A partial index (`where:`) does not count, because rows outside its condition may repeat a value, unless the condition is only `<column> IS NOT NULL` |
 | `nullable` | Column allows NULL |
 | `indexed` | Column is part of an index; expression indexes are ignored |
 
 Keys may be combined, such as `PK, FK`.
 
-Relationship lines have the form `Left <cardinality> Right : "association / inverse"`.
+Relationship lines have the form `Left <cardinality> Right : "association / inverse"`. A relationship drawn from a `belongs_to` alone is labelled with the `belongs_to` name only, and a `has_and_belongs_to_many` without a pair with its own name only.
 
 | Symbol | Meaning |
 | --- | --- |
 | Left `||` | Exactly one required parent |
 | Left `|o` | Zero or one optional parent |
 | Left `}o` | Zero or more, for `has_and_belongs_to_many` |
-| Right `o{` | Zero or more children, for `has_many` or `has_and_belongs_to_many` |
+| Right `o{` | Zero or more children, for `has_many`, `has_and_belongs_to_many`, or a `belongs_to` that no `has_many` or `has_one` points back to |
 | Right `o|` | Zero or one child, for `has_one` |
 
 Labels escape `"` as `#quot;` and `#` as `#35;`, so translated labels may contain any characters.
@@ -163,16 +163,19 @@ Labels escape `"` as `#quot;` and `#` as `#35;`, so translated labels may contai
 ## What is included
 
 - Arerd eager loads the Rails application and includes every non-abstract descendant of `ApplicationRecord`. Abstract classes are skipped.
-- Single Table Inheritance produces one entity per table, named after the base class. Associations declared on a subclass are drawn from the base class entity.
+- Models whose table does not exist, such as a model whose migration has not run yet, are left out with a warning, together with their relationships. The rest of the diagram is still printed.
+- Single Table Inheritance produces one entity per table, named after the base class. Associations declared on a subclass are drawn from the base class entity, and the foreign keys of their `belongs_to` are marked `FK` there.
 - Models that do not inherit from `ApplicationRecord`, such as `ActiveStorage::Attachment`, `ActionText::RichText`, and Solid Queue models, are not entities. Relationships to them are omitted, including `has_one_attached` and `has_rich_text`.
 - Namespaced model IDs replace `::` with `-`. For example, `Admin::User` has ID `Admin-User` and label `Admin::User`.
 - Entities and relationships are sorted, so output is stable between runs.
-- Relationships are drawn once from the `has_many`, `has_one`, or `has_and_belongs_to_many` side. `belongs_to` does not draw a relationship by itself; it determines whether the parent side is required.
-- Associations need a resolvable inverse. Rails automatic inverse detection is enough. For custom `foreign_key:`, scopes, and non-conventional names where Rails cannot detect it, add `inverse_of:`. Associations without an inverse are skipped with a warning.
+- Each relationship is drawn once. A `has_many` or `has_one` draws it together with its inverse `belongs_to`, which determines whether the parent side is required.
+- The inverse is the one Rails resolves, through `inverse_of:` or automatically. When Rails cannot find it, as with custom `class_name:` and `foreign_key:`, scopes, or self-references, Arerd takes the `belongs_to` of the other model that uses the same foreign key and points back to the model. If several do, the association is skipped with a warning; name one in `inverse_of:`. An `inverse_of:` that names a missing association is also skipped with a warning.
+- A `belongs_to` that no `has_many` or `has_one` points back to is drawn by itself. How many children a parent has is then unknown, so the child side is zero or more (`o{`).
+- The two sides of a `has_and_belongs_to_many` are paired by their join table and foreign keys, and one of them draws the relationship. `inverse_of:` is not needed. A side without a pair draws it alone.
 - `has_many :through` and `has_one :through` are omitted because they derive from other associations.
 - A polymorphic `belongs_to` is drawn from each `has_many ... as:` or `has_one ... as:` that points to it.
-- The parent side is required (`||`) when Rails enforces the `belongs_to`. Otherwise it is optional (`|o`). Arerd reads the presence validation Rails registers, respecting `optional:`, legacy `required:`, and `belongs_to_required_by_default`.
-- Warnings go to STDERR with the `[arerd]` prefix and name the model and association. A `belongs_to` without a `has_many` or `has_one` pointing back also produces a warning.
+- The parent side is required (`||`) when Rails enforces the `belongs_to` or its foreign key columns are all `NOT NULL`. Otherwise it is optional (`|o`). Arerd reads the presence validation Rails registers, respecting `optional:`, legacy `required:`, and `belongs_to_required_by_default`. A `NOT NULL` foreign key makes the parent required even with `optional: true`, because the database rejects a row without it. For a polymorphic `belongs_to`, only the validation counts.
+- Warnings go to STDERR with the `[arerd]` prefix and name the model and association.
 
 For example:
 
