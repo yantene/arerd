@@ -16,7 +16,7 @@ module Arerd
 
     # The attribute type. Columns of a type Active Record does not map have no
     # type; their SQL type is turned into a Mermaid-safe token instead
-    # (letters, digits and "_", not starting with a digit), e.g.
+    # (letters, digits and "_", not starting with a digit or a key marker), e.g.
     # "geometry(4326)" -> "geometry_4326".
     def type(column)
       return column.type.to_s if column.type
@@ -24,7 +24,7 @@ module Arerd
       token = column.sql_type.to_s.gsub(/[^A-Za-z0-9_]+/, "_").gsub(/\A_+|_+\z/, "")
       return "unknown" if token.empty?
 
-      token.match?(/\A[0-9]/) ? "_#{token}" : token
+      (token.match?(/\A[0-9]/) || token.match?(KEY_MARKER_NAME)) ? "_#{token}" : token
     end
 
     # Names Mermaid accepts as attribute names: a letter or "_", then
@@ -34,9 +34,11 @@ module Arerd
     # whole Basic Multilingual Plane).
     MERMAID_NAME = /\A(?![ªº])[\p{L}_](?:(?![ªº])[\p{L}\p{M}\p{Nd}_.-])*\z/
 
-    # Mermaid reads these as key markers wherever they stand, so a column
-    # named like them (in any case) breaks the attribute line.
-    KEY_MARKER_NAME = /\A(?:PK|FK|UK)\z/i
+    # Mermaid reads PK, FK and UK (in any case) as key markers wherever they
+    # stand, unless an ASCII letter, digit or "_" follows ("PKG" and "pk_id"
+    # are names, "pk", "pk-x" and "pké" are not), so a column named like
+    # them breaks the attribute line.
+    KEY_MARKER_NAME = /\A(?:PK|FK|UK)(?![A-Za-z0-9_])/i
 
     # The attribute name. Column names Mermaid does not accept are turned
     # into a Mermaid-safe name ("full name" -> "full_name", "2fa" -> "_2fa",

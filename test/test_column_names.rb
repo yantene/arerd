@@ -20,6 +20,13 @@ ActiveRecord::Schema.define do
     t.string "Uk"
     t.string "nº"
     t.string "1ª"
+    t.string "pk-x"
+    t.string "fk.id"
+    t.string "UKé"
+    t.string "Pkñame"
+    t.string "PKG"
+    t.string "pk_x"
+    t.column "code", "UK"
   end
 end
 
@@ -67,6 +74,22 @@ describe "column names" do
     assert_includes attribute_lines, %(string _pk "Pk (column: pk, nullable)")
     assert_includes attribute_lines, %(string _FK "Fk (column: FK, nullable)")
     assert_includes attribute_lines, %(string _Uk "Uk (column: Uk, nullable)")
+  end
+
+  it "renames columns starting with PK, FK or UK followed by a character other than a letter, digit or _ of ASCII" do
+    assert_includes attribute_lines, %(string pk_x_2 "Pk-x (column: pk-x, nullable)")
+    assert_includes attribute_lines, %(string fk_id "Fk.id (column: fk.id, nullable)")
+    assert_includes attribute_lines, %(string _UKé "Uké (column: UKé, nullable)")
+    assert_includes attribute_lines, %(string _Pkñame "Pkñame (column: Pkñame, nullable)")
+  end
+
+  it "keeps columns starting with PK, FK or UK followed by a letter, digit or _ of ASCII" do
+    assert_includes attribute_lines, %(string PKG "Pkg (nullable)")
+    assert_includes attribute_lines, %(string pk_x "Pk x (nullable)")
+  end
+
+  it "prefixes an SQL type named like a key marker" do
+    assert_includes attribute_lines, %(_UK code "Code (nullable)")
   end
 
   it "renames columns with º or ª, the only letters Mermaid rejects" do
