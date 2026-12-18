@@ -44,7 +44,7 @@ The heart of the gem. Represents a bidirectional relationship between two Active
 - `build` class method converts ActiveRecord reflection objects into Association instances
 - Skips `:through` associations; polymorphic `belongs_to` is drawn from its `as:` side
 - Normalizes both ends to the entity class (`entity_class`: the STI base class, or a subclass with a table of its own)
-- **Important**: Every relationship is drawn once. has_many / has_one draw it with their inverse belongs_to; a belongs_to draws it only when no has_many / has_one does (`drawn_from_parent?`); of a has_and_belongs_to_many pair (matched by `habtm_pair`), only the side whose `[class name, association name]` sorts first draws it
+- **Important**: Every relationship is drawn once. has_many / has_one draw it with their inverse belongs_to; a belongs_to draws it only when no has_many / has_one does (`drawn_from_parent?`); of a has_and_belongs_to_many pair (matched by `habtm_pair`), only the side whose `[class name, association name]` sorts first draws it; a side whose pair pairs back with another side (or none) draws alone
 
 #### 2. **ERD Generator** ([lib/arerd/erd_generator.rb](lib/arerd/erd_generator.rb))
 Orchestrates the diagram generation:

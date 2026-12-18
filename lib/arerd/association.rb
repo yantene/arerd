@@ -127,13 +127,22 @@ module Arerd
     # the join table with their foreign keys swapped; the other side may be
     # declared on an STI subclass of the target. Rails does not find the
     # inverse of a has_and_belongs_to_many by itself, so inverse_of: is not
-    # needed. Of a pair, the side that sorts first draws it; a side without a
-    # pair draws it alone.
+    # needed. Of a pair, the side that sorts first draws it. A side draws it
+    # alone when it has no pair, or when its pair is paired with another
+    # side (or with none, being ambiguous) and so never draws this one.
     def self.build_from_habtm(association, model)
       target = target_class(association) or return
       other = habtm_pair(association, target, model)
       return if other == false
-      return if other && ([entity_class(target).name, other.name.to_s] <=> [entity_class(model).name, association.name.to_s]) < 0
+
+      if other
+        back = habtm_pair(other, resolved_class(other) || model, other.active_record, quiet: true)
+        if back && back.name == association.name
+          return if ([entity_class(target).name, other.name.to_s] <=> [entity_class(model).name, association.name.to_s]) < 0
+        else
+          other = nil
+        end
+      end
 
       new(
         left_model: entity_class(model),
@@ -149,8 +158,9 @@ module Arerd
     private_class_method :build_from_habtm
 
     # The other side of a has_and_belongs_to_many, nil when there is none, or
-    # false (with a warning) when several match and inverse_of: picks none.
-    def self.habtm_pair(association, target, model)
+    # false (with a warning unless quiet) when several match and inverse_of:
+    # picks none.
+    def self.habtm_pair(association, target, model, quiet: false)
       own = entity_class(model)
       reflections = sti_family(target)
         .flat_map { |klass| klass.reflect_on_all_associations(:has_and_belongs_to_many) }
@@ -165,6 +175,7 @@ module Arerd
 
       named = candidates.find { |other| other.name == association.options[:inverse_of]&.to_sym }
       return named if named
+      return false if quiet
 
       warn "[arerd] #{label(association)}: skipped, several has_and_belongs_to_many of #{target.name} use join table " \
         "#{association.join_table} (#{candidates.map(&:name).join(", ")}); name one in inverse_of:."
