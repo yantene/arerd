@@ -7,6 +7,12 @@ module Arerd
     MERMAID_TEMPLATE_PATH = File.expand_path("./templates/erd.mmd.erb", __dir__)
     MARKDOWN_TEMPLATE_PATH = File.expand_path("./templates/erd.md.erb", __dir__)
 
+    # Mermaid entity IDs may not contain "::", so namespaced class names are
+    # joined with "__" instead. The label keeps the original class name.
+    def self.entity_id(model)
+      model.name.gsub("::", "__")
+    end
+
     def self.generate_markdown(models:, associations:)
       mermaid = generate_mermaid(models:, associations:)
 

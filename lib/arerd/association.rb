@@ -50,7 +50,7 @@ module Arerd
           left_model: association.active_record,
           left_key: association.active_record_primary_key,
           left_association_name: association.name,
-          right_model: association.class_name.constantize,
+          right_model: association.klass,
           right_key: association.foreign_key,
           right_association_name: association.inverse_of.name,
           left_side_multiplicity: association.inverse_of.options[:optional] ? :optional_one : :one,
@@ -69,7 +69,7 @@ module Arerd
           left_model: association.active_record,
           left_key: association.active_record_primary_key,
           left_association_name: association.name,
-          right_model: association.class_name.constantize,
+          right_model: association.klass,
           right_key: association.foreign_key,
           right_association_name: association.inverse_of.name,
           left_side_multiplicity: association.inverse_of.options[:optional] ? :optional_one : :one,
@@ -82,13 +82,14 @@ module Arerd
           return
         end
 
-        return if association.active_record.name > association.class_name # Avoid duplicate associations
+        # Both sides declare the association; keep only one of them.
+        return if duplicate_habtm_side?(association)
 
         new(
           left_model: association.active_record,
           left_key: association.active_record_primary_key,
           left_association_name: association.name,
-          right_model: association.class_name.constantize,
+          right_model: association.klass,
           right_key: association.foreign_key,
           right_association_name: association.inverse_of.name,
           left_side_multiplicity: :optional_many,
@@ -108,6 +109,16 @@ module Arerd
         warn "Unknown association type: #{association.macro} for #{association.name} in #{left_model.name}"
       end
     end
+
+    def self.duplicate_habtm_side?(association)
+      own = association.active_record.name
+      other = association.klass.name
+      return own > other unless own == other
+
+      # Self-referential: both reflections live on the same class.
+      association.name.to_s > association.inverse_of.name.to_s
+    end
+    private_class_method :duplicate_habtm_side?
 
     def self.build_associations_from_models(models)
       models.flat_map(&:reflect_on_all_associations).map { |association|
