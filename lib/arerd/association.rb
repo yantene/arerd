@@ -88,7 +88,7 @@ module Arerd
 
       new(
         left_model: entity_class(model),
-        left_key: association.active_record_primary_key,
+        left_key: primary_key { association.active_record_primary_key },
         left_association_name: association.name,
         right_model: entity_class(target),
         right_key: association.foreign_key,
@@ -112,7 +112,7 @@ module Arerd
 
       new(
         left_model: entity_class(parent),
-        left_key: association.association_primary_key,
+        left_key: primary_key { association.association_primary_key },
         left_association_name: nil,
         right_model: entity_class(model),
         right_key: association.foreign_key,
@@ -137,7 +137,7 @@ module Arerd
 
       new(
         left_model: entity_class(model),
-        left_key: association.active_record_primary_key,
+        left_key: primary_key { association.active_record_primary_key },
         left_association_name: association.name,
         right_model: entity_class(target),
         right_key: association.foreign_key,
@@ -171,6 +171,16 @@ module Arerd
       false
     end
     private_class_method :habtm_pair
+
+    # The primary key a relationship points at, or nil when the model has
+    # none (e.g. a database view): Rails raises then, but the diagram does
+    # not need it.
+    def self.primary_key
+      yield
+    rescue ActiveRecord::UnknownPrimaryKey
+      nil
+    end
+    private_class_method :primary_key
 
     def self.target_class(association)
       association.klass
