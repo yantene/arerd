@@ -319,9 +319,12 @@ module Arerd
     private_class_method :not_null_foreign_key?
 
     def self.build_associations_from_models(models)
-      models.flat_map { |model|
-        model.reflect_on_all_associations.map { |association| build(association, model) }
-      }.compact
+      # STI subclasses inherit the reflections of their base class; building
+      # one reflection once per entity keeps its warnings from repeating.
+      models
+        .flat_map { |model| model.reflect_on_all_associations.map { |association| [association, model] } }
+        .uniq { |association, model| [association.object_id, model.base_class] }
+        .filter_map { |association, model| build(association, model) }
     end
   end
 end
