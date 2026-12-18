@@ -144,7 +144,7 @@ Las etiquetas de entidad muestran el nombre de la clase y el nombre legible del 
 | --- | --- |
 | `PK` | Clave primaria, incluidas todas las columnas de una clave primaria compuesta |
 | `FK` | Clave foránea de un `belongs_to`, incluidas las claves foráneas compuestas |
-| `UK` | Índice único exactamente sobre esa columna |
+| `UK` | Índice único exactamente sobre esa columna. Un índice parcial (`where:`) no cuenta, porque las filas fuera de su condición pueden repetir un valor, salvo que la condición sea solo `<columna> IS NOT NULL` |
 | `nullable` | La columna permite NULL |
 | `indexed` | La columna forma parte de un índice; se ignoran los índices de expresión |
 

@@ -103,11 +103,23 @@ module Arerd
     end
 
     # A column is unique on its own only when a unique index covers exactly
-    # that column. Each column of a multi-column unique index is not.
+    # that column. Each column of a multi-column unique index is not, nor is
+    # the column of a partial index (e.g. WHERE deleted_at IS NULL), which
+    # lets the rows it leaves out repeat a value. The one exception is a
+    # condition that only leaves out the column's own NULLs: NULLs never
+    # conflict in a unique index, so it is as unique as without it.
     def unique_columns
       @unique_columns ||= column_indexes
         .select { |index| index.unique && index.columns.size == 1 }
+        .select { |index| index.where.nil? || own_not_null_condition?(index) }
         .map { |index| index.columns.first }
+    end
+
+    # e.g. "email IS NOT NULL", or (("email" IS NOT NULL)) as PostgreSQL
+    # reports it.
+    def own_not_null_condition?(index)
+      column = Regexp.escape(index.columns.first)
+      index.where.to_s.strip.match?(/\A\(*\s*(?:#{column}|"#{column}"|`#{column}`|\[#{column}\])\s+IS\s+NOT\s+NULL\s*\)*\z/i)
     end
 
     def indexed_columns

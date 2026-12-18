@@ -142,7 +142,7 @@ Entity labels show the class name and human model name, such as `User (User)` or
 | --- | --- |
 | `PK` | Primary key, including every column of a composite primary key |
 | `FK` | Foreign key of a `belongs_to`, including composite foreign keys |
-| `UK` | Unique index on exactly that column |
+| `UK` | Unique index on exactly that column. A partial index (`where:`) does not count, because rows outside its condition may repeat a value, unless the condition is only `<column> IS NOT NULL` |
 | `nullable` | Column allows NULL |
 | `indexed` | Column is part of an index; expression indexes are ignored |
 

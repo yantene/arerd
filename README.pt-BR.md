@@ -144,7 +144,7 @@ Os rótulos das entidades mostram o nome da classe e o nome legível do modelo, 
 | --- | --- |
 | `PK` | Chave primária, incluindo todas as colunas de uma chave primária composta |
 | `FK` | Chave estrangeira de um `belongs_to`, incluindo chaves estrangeiras compostas |
-| `UK` | Índice único exatamente nessa coluna |
+| `UK` | Índice único exatamente nessa coluna. Um índice parcial (`where:`) não conta, pois as linhas fora da condição podem repetir um valor, a menos que a condição seja apenas `<coluna> IS NOT NULL` |
 | `nullable` | A coluna permite NULL |
 | `indexed` | A coluna faz parte de um índice; índices de expressão são ignorados |
 
