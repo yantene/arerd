@@ -54,12 +54,18 @@ module Arerd
     end
 
     # Only belongs_to keeps its foreign key on this model's table; the
-    # foreign key of has_many / has_one lives on the other table.
+    # foreign key of has_many / has_one lives on the other table. With STI,
+    # the belongs_to of every subclass sharing the table count too, since
+    # the entity stands for the whole table.
     def foreign_key_columns
-      @foreign_key_columns ||= model
-        .reflect_on_all_associations(:belongs_to)
+      @foreign_key_columns ||= table_classes
+        .flat_map { |klass| klass.reflect_on_all_associations(:belongs_to) }
         .flat_map { |reflection| Array(reflection.foreign_key).map(&:to_s) }
         .uniq
+    end
+
+    def table_classes
+      [model, *model.descendants.select { |klass| klass.table_name == model.table_name }]
     end
 
     # A column is unique on its own only when a unique index covers exactly

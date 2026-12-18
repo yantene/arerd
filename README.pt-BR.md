@@ -166,7 +166,7 @@ Os rótulos escapam `"` como `#quot;` e `#` como `#35;`, portanto podem conter q
 
 - Arerd faz eager load do app Rails e inclui todos os descendentes não abstratos de `ApplicationRecord`. Classes abstratas são ignoradas.
 - Modelos cuja tabela não existe, como um modelo cuja migração ainda não foi executada, são deixados de fora com um aviso, junto com seus relacionamentos. O restante do diagrama continua sendo gerado.
-- Single Table Inheritance produz uma entidade por tabela, nomeada conforme a classe base. Associações declaradas em uma subclasse são desenhadas a partir da entidade da classe base.
+- Single Table Inheritance produz uma entidade por tabela, nomeada conforme a classe base. Associações declaradas em uma subclasse são desenhadas a partir da entidade da classe base, onde as chaves estrangeiras dos seus `belongs_to` também são marcadas como `FK`.
 - Modelos que não herdam de `ApplicationRecord`, como `ActiveStorage::Attachment`, `ActionText::RichText` e modelos do Solid Queue, não são entidades. Relacionamentos com eles são omitidos, incluindo `has_one_attached` e `has_rich_text`.
 - IDs de modelos com namespace substituem `::` por `-`. Por exemplo, `Admin::User` tem ID `Admin-User` e rótulo `Admin::User`.
 - Entidades e relacionamentos são ordenados, então a saída permanece estável entre execuções.
