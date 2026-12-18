@@ -176,7 +176,7 @@ Las etiquetas escapan `"` como `#quot;` y `#` como `#35;`, por lo que las etique
 - Los dos lados de un `has_and_belongs_to_many` se emparejan por su tabla de unión y sus claves foráneas, y solo uno de ellos dibuja la relación. No se necesita `inverse_of:`. Un lado sin pareja la dibuja solo.
 - Se omiten `has_many :through` y `has_one :through` porque derivan de otras asociaciones.
 - Un `belongs_to` polimórfico se dibuja desde cada `has_many ... as:` o `has_one ... as:` que apunta a él.
-- El lado del padre es obligatorio (`||`) cuando Rails exige el `belongs_to`. De lo contrario, es opcional (`|o`). Arerd lee la validación de presencia que registra Rails y respeta `optional:`, el antiguo `required:` y `belongs_to_required_by_default`.
+- El lado del padre es obligatorio (`||`) cuando Rails exige el `belongs_to` o cuando todas las columnas de su clave foránea son `NOT NULL`. De lo contrario, es opcional (`|o`). Arerd lee la validación de presencia que registra Rails y respeta `optional:`, el antiguo `required:` y `belongs_to_required_by_default`. Una clave foránea `NOT NULL` hace obligatorio al padre incluso con `optional: true`, porque la base de datos rechaza una fila sin él. Para un `belongs_to` polimórfico, solo cuenta la validación.
 - Las advertencias se envían a STDERR con el prefijo `[arerd]` e indican el modelo y la asociación.
 
 Por ejemplo:

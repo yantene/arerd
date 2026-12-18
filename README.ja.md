@@ -176,7 +176,7 @@ erDiagram
 - `has_and_belongs_to_many` の両側は、中間テーブルと外部キーで対にし、片側からだけ描画します。`inverse_of:` は不要です。対になる側がない場合は、その側だけで描画します。
 - `has_many :through` と `has_one :through` は他の関連から導出されるため省略されます。
 - polymorphic な `belongs_to` は、それを参照する各 `has_many ... as:` または `has_one ... as:` から描画します。
-- Rails が `belongs_to` を必須として扱う場合、親側は必須 (`||`) です。それ以外は任意 (`|o`) です。Arerd は Rails が登録する presence validation を読み取り、`optional:`、旧式の `required:`、`belongs_to_required_by_default` を反映します。
+- Rails が `belongs_to` を必須として扱う場合、または外部キーのカラムがすべて `NOT NULL` の場合、親側は必須 (`||`) です。それ以外は任意 (`|o`) です。Arerd は Rails が登録する presence validation を読み取り、`optional:`、旧式の `required:`、`belongs_to_required_by_default` を反映します。外部キーが `NOT NULL` なら、親のない行をデータベースが拒否するため、`optional: true` でも親側は必須になります。polymorphic な `belongs_to` は validation だけで決めます。
 - 警告は `[arerd]` 接頭辞とモデル名、関連名を付けて STDERR に出力されます。
 
 たとえば次のとおりです。

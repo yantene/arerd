@@ -66,7 +66,7 @@ Minimal Rails integration that loads rake tasks when Rails is present.
 The `Association.build` method handles different ActiveRecord association types:
 - **has_many/has_one**: Creates Association from the "owning" side with its inverse (`find_inverse`): Rails' own (automatic or `inverse_of:`), else the one belongs_to of the target with the same foreign key pointing back (the polymorphic one named by `as:`)
 - **has_and_belongs_to_many**: Pairs sides by join table and swapped foreign keys; one Association per pair, or one for a side without a pair
-- **belongs_to**: Creates an Association (parent side `nil` label, child side `:optional_many`) only when no has_many / has_one draws it. Its presence validation decides whether the parent side is required (`parent_multiplicity`)
+- **belongs_to**: Creates an Association (parent side `nil` label, child side `:optional_many`) only when no has_many / has_one draws it. Its presence validation, or NOT NULL foreign key columns, decide whether the parent side is required (`parent_multiplicity`)
 - **Filtered out**: `:through` associations, polymorphic associations
 
 ### Test Structure

@@ -257,21 +257,38 @@ module Arerd
     end
     private_class_method :label
 
-    # Multiplicity on the parent side of a has_many / has_one, decided by
-    # whether the child's belongs_to is required.
+    # Multiplicity on the parent side of a relationship, decided by whether
+    # the child's belongs_to is required, by Rails or by the database.
     #
     # Rails registers a presence validation for every required belongs_to,
     # after resolving optional:, the legacy required: and the model's
     # belongs_to_required_by_default. Reading that validation back keeps
     # arerd in line with what Rails actually enforces.
+    #
+    # A belongs_to whose foreign key columns are all NOT NULL is required
+    # too, whatever Rails validates: the database rejects a child without a
+    # parent. optional: true on such a key is common, to skip the query that
+    # loads the parent on save. Polymorphic belongs_to are left to the
+    # validation.
     def self.parent_multiplicity(belongs_to)
       required = belongs_to.active_record.validators_on(belongs_to.name).any? do |validator|
         validator.is_a?(ActiveModel::Validations::PresenceValidator)
       end
 
-      required ? :one : :optional_one
+      (required || not_null_foreign_key?(belongs_to)) ? :one : :optional_one
     end
     private_class_method :parent_multiplicity
+
+    def self.not_null_foreign_key?(belongs_to)
+      return false if belongs_to.polymorphic?
+
+      model = belongs_to.active_record
+      return false unless model.table_exists?
+
+      columns = Array(belongs_to.foreign_key).map { |name| model.columns_hash[name.to_s] }
+      columns.all? { |column| column && !column.null }
+    end
+    private_class_method :not_null_foreign_key?
 
     def self.build_associations_from_models(models)
       models.flat_map(&:reflect_on_all_associations).map { |association|
