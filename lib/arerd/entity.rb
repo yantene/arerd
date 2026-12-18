@@ -14,6 +14,19 @@ module Arerd
       model.columns
     end
 
+    # The attribute type. Columns of a type Active Record does not map have no
+    # type; their SQL type is turned into a Mermaid-safe token instead
+    # (letters, digits and "_", not starting with a digit), e.g.
+    # "geometry(4326)" -> "geometry_4326".
+    def type(column)
+      return column.type.to_s if column.type
+
+      token = column.sql_type.to_s.gsub(/[^A-Za-z0-9_]+/, "_").gsub(/\A_+|_+\z/, "")
+      return "unknown" if token.empty?
+
+      token.match?(/\A[0-9]/) ? "_#{token}" : token
+    end
+
     # Markers in Mermaid's order, e.g. ["PK", "FK"].
     def keys(column)
       name = column.name

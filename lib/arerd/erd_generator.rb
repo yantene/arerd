@@ -16,6 +16,16 @@ module Arerd
       model.name.gsub("::", "-")
     end
 
+    # Makes text safe inside a double-quoted Mermaid string. Mermaid decodes
+    # entity codes like #quot; there, so "#" is encoded first (#35;) to keep
+    # a literal "#lt;" from turning into "<". Line breaks become spaces.
+    def self.escape(text)
+      text.to_s
+        .gsub("#", "#35;")
+        .gsub('"', "#quot;")
+        .gsub(/\r\n|\r|\n/, " ")
+    end
+
     def self.generate_markdown(models:, associations:)
       mermaid = generate_mermaid(models:, associations:)
 
