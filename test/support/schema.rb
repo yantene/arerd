@@ -98,4 +98,14 @@ ActiveRecord::Schema.define do
   create_table :external_attachments do |t|
     t.references :record, polymorphic: true, null: false
   end
+
+  create_table :owners do |t|
+    t.string :name, null: false
+  end
+
+  create_table :pets do |t|
+    t.references :owner
+    t.references :walker
+    t.references :sitter, null: false
+  end
 end

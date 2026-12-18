@@ -56,7 +56,7 @@ module Arerd
           right_model: association.klass.base_class,
           right_key: association.foreign_key,
           right_association_name: association.inverse_of.name,
-          left_side_multiplicity: association.inverse_of.options[:optional] ? :optional_one : :one,
+          left_side_multiplicity: parent_multiplicity(association.inverse_of),
           right_side_multiplicity: :optional_many
         )
       when :has_one
@@ -75,7 +75,7 @@ module Arerd
           right_model: association.klass.base_class,
           right_key: association.foreign_key,
           right_association_name: association.inverse_of.name,
-          left_side_multiplicity: association.inverse_of.options[:optional] ? :optional_one : :one,
+          left_side_multiplicity: parent_multiplicity(association.inverse_of),
           right_side_multiplicity: :optional_one
         )
       when :has_and_belongs_to_many
@@ -122,6 +122,22 @@ module Arerd
       association.name.to_s > association.inverse_of.name.to_s
     end
     private_class_method :duplicate_habtm_side?
+
+    # Multiplicity on the parent side of a has_many / has_one, decided by
+    # whether the child's belongs_to is required.
+    #
+    # Rails registers a presence validation for every required belongs_to,
+    # after resolving optional:, the legacy required: and the model's
+    # belongs_to_required_by_default. Reading that validation back keeps
+    # arerd in line with what Rails actually enforces.
+    def self.parent_multiplicity(belongs_to)
+      required = belongs_to.active_record.validators_on(belongs_to.name).any? do |validator|
+        validator.is_a?(ActiveModel::Validations::PresenceValidator)
+      end
+
+      required ? :one : :optional_one
+    end
+    private_class_method :parent_multiplicity
 
     def self.build_associations_from_models(models)
       models.flat_map(&:reflect_on_all_associations).map { |association|
