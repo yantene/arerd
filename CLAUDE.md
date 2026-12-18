@@ -42,8 +42,9 @@ bundle exec ruby -Ilib:test test/test_association.rb
 The heart of the gem. Represents a bidirectional relationship between two ActiveRecord models. Key characteristics:
 - Stores left/right model pairs with their association names and multiplicities
 - `build` class method converts ActiveRecord reflection objects into Association instances
-- Filters out unsupported association types (`:through`, polymorphic)
-- **Important**: Only creates one Association object per bidirectional relationship by comparing model names lexicographically (line 85) to avoid duplicates in has_and_belongs_to_many
+- Skips `:through` associations; polymorphic `belongs_to` is drawn from its `as:` side
+- Normalizes both ends to the STI base class
+- **Important**: Only creates one Association object per has_and_belongs_to_many pair (`duplicate_habtm_side?` compares fully qualified class names) to avoid duplicates
 
 #### 2. **ERD Generator** ([lib/arerd/erd_generator.rb](lib/arerd/erd_generator.rb))
 Orchestrates the diagram generation:
@@ -53,7 +54,7 @@ Orchestrates the diagram generation:
 
 #### 3. **Templates** ([lib/arerd/templates/](lib/arerd/templates/))
 - `erd.mmd.erb`: Generates Mermaid erDiagram syntax
-  - Introspects database for index information to mark FK/UK columns
+  - Column details (type, PK/FK/UK, nullable/indexed) come from `Arerd::Entity` ([lib/arerd/entity.rb](lib/arerd/entity.rb))
   - Maps association multiplicities to Mermaid relationship symbols (||, |o, }o, o{)
 - `erd.md.erb`: Wraps Mermaid output in Markdown code fence
 
@@ -63,9 +64,9 @@ Minimal Rails integration that loads rake tasks when Rails is present.
 ### Association Building Logic
 
 The `Association.build` method handles different ActiveRecord association types:
-- **has_many/has_one**: Creates Association from the "owning" side, requires `inverse_of`
+- **has_many/has_one**: Creates Association from the "owning" side; needs a resolvable inverse (automatic or `inverse_of:`)
 - **has_and_belongs_to_many**: Creates only one Association per pair (avoids duplicates via name comparison)
-- **belongs_to**: Only validates `inverse_of` presence, doesn't create Association (parent association handles it)
+- **belongs_to**: Doesn't create an Association (the parent side draws it); warns only if no has_many / has_one points back. Its presence validation decides whether the parent side is required (`parent_multiplicity`)
 - **Filtered out**: `:through` associations, polymorphic associations
 
 ### Test Structure
@@ -74,14 +75,14 @@ Tests use Minitest with an in-memory SQLite database:
 - [test/test_helper.rb](test/test_helper.rb): Sets up ActiveRecord connection and I18n
 - [test/support/schema.rb](test/support/schema.rb): Defines test database schema
 - [test/support/models.rb](test/support/models.rb): Defines test ActiveRecord models
-- All test models must include `inverse_of` option per gem requirements
 
 ## Important Constraints
 
-1. **All associations must specify `inverse_of` option** - The gem warns and skips associations without it
+1. **Associations need a resolvable inverse** - Rails' automatic inverse or `inverse_of:`; otherwise the gem warns (`[arerd] Model#assoc: ...`) and skips them
 2. **has_many :through associations are ignored** - They're considered "virtual" associations
-3. **Polymorphic associations are not supported** - The gem warns and skips them
-4. **ApplicationRecord descendants only** - The gem specifically looks for `ApplicationRecord.descendants`
+3. **ApplicationRecord descendants only** - Non-abstract descendants, STI folded into the base class (`ErdGenerator.collect`); relationships to other models are omitted
+4. **Output must stay valid Mermaid** - Use `ErdGenerator.entity_id` / `ErdGenerator.escape` in templates; `test/test_mermaid_syntax.rb` checks every fixture diagram with the real parser
+5. **README translations** - `README.md` is authoritative; `README.ja.md`, `README.pt-BR.md`, `README.es.md` must be updated alongside it, keeping code blocks identical
 
 ## StandardRB Linting
 

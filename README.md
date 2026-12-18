@@ -1,115 +1,246 @@
 # Arerd
 
-**Arerd** is a Ruby gem that extracts Entity-Relationship (ER) information from your ActiveRecord models and generates clear, visual ER diagrams in [Mermaid](https://mermaid-js.github.io/) format.
+**English** | [日本語](README.ja.md) | [Português (Brasil)](README.pt-BR.md) | [Español](README.es.md)
 
-Once integrated into your Rails project, Arerd provides a convenient Rake task (`db:erd:mermaid` or `db:erd:markdown`) that outputs a Mermaid-formatted ER diagram directly to your terminal.
+Arerd generates an Entity-Relationship diagram of a Rails app's Active Record models in Mermaid `erDiagram` syntax.
 
-You can also automate ER diagram generation in your CI pipeline by outputting the diagram in Markdown format. This ensures your ER diagram documentation is always up to date and easy to maintain.
+## Requirements
+
+- Ruby >= 3.2
+- Rails (`activerecord` and `railties`) >= 7.1, < 9
+- A database with the schema loaded
+
+CI tests Ruby 3.2, 3.3, 3.4, and 4.0 with Rails 7.1, 7.2, 8.0, and 8.1.
 
 ## Installation
 
-Add Arerd to your Rails application's Gemfile:
+Add arerd to the development group:
 
-```ruby
-gem "arerd"
+```sh
+bundle add arerd --group development
 ```
 
-Then install the gem:
+You can also add this line to your Gemfile:
 
-```shell
-bundle install
+```ruby
+gem "arerd", group: :development
 ```
 
 ## Usage
 
-### Generate a Mermaid ER Diagram
+Both rake tasks read the models and database columns and indexes, then print to STDOUT.
 
-Run the following command to create a Mermaid ER diagram:
-
-```shell
+```sh
 bin/rails db:erd:mermaid
 ```
 
-This will output the diagram in Mermaid's `erDiagram` format to standard output. You can copy and paste the result into the [Mermaid Live Editor](https://mermaid.live/) or any Mermaid-compatible tool to visualize your ER diagram.
+Prints raw Mermaid `erDiagram` syntax.
 
-### Generate a Markdown ER Diagram
-
-To output the ER diagram in Markdown format:
-
-```shell
+```sh
 bin/rails db:erd:markdown
 ```
 
-This command prints the diagram wrapped in triple backticks and tagged as `mermaid`, allowing you to preview it directly in supported Markdown editors or viewers.
+Prints the same diagram inside a `mermaid` fenced code block. It renders on GitHub, GitLab, and many Markdown viewers. See [Mermaid](https://mermaid.js.org/) or the [Mermaid Live Editor](https://mermaid.live/).
 
-### Internationalization (I18n) Support
+## Example
 
-Table and column names in diagrams are automatically translated using your Rails application's locale files. Arerd leverages Rails' I18n system to provide localized names for entities and attributes, making diagrams more accessible for international teams.
+These models produce the diagram below:
 
-### Notes
+```ruby
+class User < ApplicationRecord
+  has_many :posts, inverse_of: :user
+  has_one :profile, inverse_of: :user
+  has_many :notifications, inverse_of: :user
+  has_many :sent_notifications, class_name: "Notification", foreign_key: :sender_id, inverse_of: :sender
+  has_many :tags, as: :taggable, inverse_of: :taggable
+  has_and_belongs_to_many :communities, inverse_of: :users
+end
 
-* **All associations must specify the `inverse_of` option.**
-* Associations using `has_many :through` are ignored.
-* Polymorphic associations (e.g., `belongs_to :taggable, polymorphic: true`) are not supported.
+class Post < ApplicationRecord
+  belongs_to :user, inverse_of: :posts
+  has_many :tags, as: :taggable, inverse_of: :taggable
+end
 
-### Example Output
+class Profile < ApplicationRecord
+  belongs_to :user, inverse_of: :profile
+end
+
+class Notification < ApplicationRecord
+  belongs_to :user, inverse_of: :notifications
+  belongs_to :sender, class_name: "User", optional: true, inverse_of: :sent_notifications
+end
+
+class Tag < ApplicationRecord
+  belongs_to :taggable, polymorphic: true, inverse_of: :tags
+end
+
+class Community < ApplicationRecord
+  has_and_belongs_to_many :users, inverse_of: :communities
+end
+```
 
 ```mermaid
 erDiagram
-  User["User (ユーザー)"] {
+  Community["Community (Community)"] {
     integer id PK "Id"
-    string name UK "名前 (indexed)"
-    datetime created_at "作成日時"
-    datetime updated_at "更新日時"
+    string name "Name"
+    datetime created_at "Created at"
+    datetime updated_at "Updated at"
   }
-  Profile["Profile (プロフィール)"] {
+  Notification["Notification (Notification)"] {
     integer id PK "Id"
-    integer user_id FK "ユーザーID (indexed)"
-    string bio "自己紹介 (nullable)"
-    datetime created_at "作成日時"
-    datetime updated_at "更新日時"
+    integer user_id FK "User (indexed)"
+    integer sender_id FK "Sender (nullable, indexed)"
+    string message "Message"
+    datetime created_at "Created at"
+    datetime updated_at "Updated at"
   }
-  Post["Post (投稿)"] {
+  Post["Post (Post)"] {
     integer id PK "Id"
-    string title "タイトル"
-    text body "本文"
-    integer user_id FK "ユーザーID (indexed)"
-    datetime created_at "作成日時"
-    datetime updated_at "更新日時"
+    string title "Title"
+    text body "Body"
+    integer user_id FK "User (indexed)"
+    datetime created_at "Created at"
+    datetime updated_at "Updated at"
   }
-  Notification["Notification (通知)"] {
+  Profile["Profile (Profile)"] {
     integer id PK "Id"
-    integer user_id FK "ユーザーID (indexed)"
-    integer sender_id FK "送信者ID (nullable, indexed)"
-    string message "メッセージ"
-    datetime created_at "作成日時"
-    datetime updated_at "更新日時"
+    integer user_id FK "User (indexed)"
+    string bio "Bio (nullable)"
+    datetime created_at "Created at"
+    datetime updated_at "Updated at"
   }
-  Follow["Follow (フォロー)"] {
+  Tag["Tag (Tag)"] {
     integer id PK "Id"
-    integer follower_id FK "フォロワーID (indexed)"
-    integer followed_id UK "フォロー対象ID (indexed)"
-    datetime created_at "作成日時"
-    datetime updated_at "更新日時"
+    string name "Name"
+    string taggable_type "Taggable type (indexed)"
+    integer taggable_id FK "Taggable (indexed)"
+    datetime created_at "Created at"
+    datetime updated_at "Updated at"
   }
-  Community["Community (コミュニティ)"] {
+  User["User (User)"] {
     integer id PK "Id"
-    string name "名前"
-    datetime created_at "作成日時"
-    datetime updated_at "更新日時"
+    string name UK "Name (indexed)"
+    datetime created_at "Created at"
+    datetime updated_at "Updated at"
   }
 
-  User ||--o{ Post : "posts / user"
-  User ||--o| Profile : "profile / user"
-  User ||--o{ Follow : "follows / follower"
-  User ||--o{ User : "followees / followers"
-  User ||--o{ Follow : "reverse_follows / followee"
-  User ||--o{ User : "followers / followees"
+  Community }o--o{ User : "users / communities"
+  Post ||--o{ Tag : "tags / taggable"
   User ||--o{ Notification : "notifications / user"
   User |o--o{ Notification : "sent_notifications / sender"
-  Community }o--o{ User : "users / communities"
+  User ||--o{ Post : "posts / user"
+  User ||--o| Profile : "profile / user"
+  User ||--o{ Tag : "tags / taggable"
 ```
+
+## Reading the diagram
+
+Entity labels show the class name and human model name, such as `User (User)` or `User (ユーザー)`. Attribute lines show the Active Record type, column name, keys, and human attribute name with notes. Unknown Active Record types use a Mermaid-safe form of the SQL type, for example `geometry(4326)` becomes `geometry_4326`.
+
+| Key or note | Meaning |
+| --- | --- |
+| `PK` | Primary key, including every column of a composite primary key |
+| `FK` | Foreign key of a `belongs_to`, including composite foreign keys |
+| `UK` | Unique index on exactly that column |
+| `nullable` | Column allows NULL |
+| `indexed` | Column is part of an index; expression indexes are ignored |
+
+Keys may be combined, such as `PK, FK`.
+
+Relationship lines have the form `Left <cardinality> Right : "association / inverse"`.
+
+| Symbol | Meaning |
+| --- | --- |
+| Left `||` | Exactly one required parent |
+| Left `|o` | Zero or one optional parent |
+| Left `}o` | Zero or more, for `has_and_belongs_to_many` |
+| Right `o{` | Zero or more children, for `has_many` or `has_and_belongs_to_many` |
+| Right `o|` | Zero or one child, for `has_one` |
+
+Labels escape `"` as `#quot;` and `#` as `#35;`, so translated labels may contain any characters.
+
+## What is included
+
+- Arerd eager loads the Rails application and includes every non-abstract descendant of `ApplicationRecord`. Abstract classes are skipped.
+- Single Table Inheritance produces one entity per table, named after the base class. Associations declared on a subclass are drawn from the base class entity.
+- Models that do not inherit from `ApplicationRecord`, such as `ActiveStorage::Attachment`, `ActionText::RichText`, and Solid Queue models, are not entities. Relationships to them are omitted, including `has_one_attached` and `has_rich_text`.
+- Namespaced model IDs replace `::` with `-`. For example, `Admin::User` has ID `Admin-User` and label `Admin::User`.
+- Entities and relationships are sorted, so output is stable between runs.
+- Relationships are drawn once from the `has_many`, `has_one`, or `has_and_belongs_to_many` side. `belongs_to` does not draw a relationship by itself; it determines whether the parent side is required.
+- Associations need a resolvable inverse. Rails automatic inverse detection is enough. For custom `foreign_key:`, scopes, and non-conventional names where Rails cannot detect it, add `inverse_of:`. Associations without an inverse are skipped with a warning.
+- `has_many :through` and `has_one :through` are omitted because they derive from other associations.
+- A polymorphic `belongs_to` is drawn from each `has_many ... as:` or `has_one ... as:` that points to it.
+- The parent side is required (`||`) when Rails enforces the `belongs_to`. Otherwise it is optional (`|o`). Arerd reads the presence validation Rails registers, respecting `optional:`, legacy `required:`, and `belongs_to_required_by_default`.
+- Warnings go to STDERR with the `[arerd]` prefix and name the model and association. A `belongs_to` without a `has_many` or `has_one` pointing back also produces a warning.
+
+For example:
+
+```text
+[arerd] WarnParent#typo_children: skipped, inverse_of: :no_such_association does not name an association of WarnChild.
+```
+
+## Internationalization (I18n)
+
+Entity labels use `Model.model_name.human`. Attribute labels use `Model.human_attribute_name`. Add standard `activerecord.models.*` and `activerecord.attributes.*.*` translations to your locale files. Class and column names remain next to the translated labels.
+
+The active locale is `I18n.default_locale` (`config.i18n.default_locale`) when the rake task runs. Arerd has no separate locale option.
+
+```yaml
+ja:
+  activerecord:
+    models:
+      user: ユーザー
+    attributes:
+      user:
+        name: 名前
+```
+
+This gives `User["User (ユーザー)"]` and `string name UK "名前 (indexed)"`.
+
+## Keeping the diagram up to date in CI
+
+Load the app schema into its database before generating the diagram. In this GitHub Actions example, use the database service configured for your app:
+
+```yaml
+name: Check ER diagram
+on: [push, pull_request]
+jobs:
+  diagram:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      # Configure the database service used by the app.
+      - run: bin/rails db:schema:load
+      - run: bin/rails db:erd:markdown > docs/erd.md
+      - run: git diff --exit-code docs/erd.md
+```
+
+Regenerate locally with the same command:
+
+```sh
+bin/rails db:erd:markdown > docs/erd.md
+```
+
+## Development
+
+Run tests and StandardRB with:
+
+```sh
+bundle exec rake
+```
+
+To test one Rails version:
+
+```sh
+BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle install && BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle exec rake test
+```
+
+Generated diagrams are also checked with the real Mermaid parser. Run `npm ci` in `test/mermaid` once; this needs Node.js. Without it, that test is skipped locally. CI requires it.
 
 ## License
 
-Arerd is available as open source under the terms of the [MIT License](LICENSE).
+MIT. See [LICENSE](LICENSE).
