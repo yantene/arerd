@@ -31,8 +31,11 @@ module Arerd
     def <=>(other)
       return nil unless other.is_a?(Association)
 
-      [left_model.name, right_model.name, left_association_name.to_s, right_association_name.to_s] <=>
-        [other.left_model.name, other.right_model.name, other.left_association_name.to_s, other.right_association_name.to_s]
+      sort_key <=> other.sort_key
+    end
+
+    def sort_key
+      [left_model.name, right_model.name, left_association_name.to_s, right_association_name.to_s]
     end
 
     def self.build(association)
@@ -47,10 +50,10 @@ module Arerd
         end
 
         new(
-          left_model: association.active_record,
+          left_model: association.active_record.base_class,
           left_key: association.active_record_primary_key,
           left_association_name: association.name,
-          right_model: association.klass,
+          right_model: association.klass.base_class,
           right_key: association.foreign_key,
           right_association_name: association.inverse_of.name,
           left_side_multiplicity: association.inverse_of.options[:optional] ? :optional_one : :one,
@@ -66,10 +69,10 @@ module Arerd
         end
 
         new(
-          left_model: association.active_record,
+          left_model: association.active_record.base_class,
           left_key: association.active_record_primary_key,
           left_association_name: association.name,
-          right_model: association.klass,
+          right_model: association.klass.base_class,
           right_key: association.foreign_key,
           right_association_name: association.inverse_of.name,
           left_side_multiplicity: association.inverse_of.options[:optional] ? :optional_one : :one,
@@ -86,10 +89,10 @@ module Arerd
         return if duplicate_habtm_side?(association)
 
         new(
-          left_model: association.active_record,
+          left_model: association.active_record.base_class,
           left_key: association.active_record_primary_key,
           left_association_name: association.name,
-          right_model: association.klass,
+          right_model: association.klass.base_class,
           right_key: association.foreign_key,
           right_association_name: association.inverse_of.name,
           left_side_multiplicity: :optional_many,

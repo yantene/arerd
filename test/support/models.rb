@@ -77,6 +77,42 @@ module Admin
   end
 end
 
+# An abstract base class below ApplicationRecord, as in multi-database apps.
+class SecondaryRecord < ApplicationRecord
+  self.abstract_class = true
+end
+
+class Zoo < SecondaryRecord
+  has_many :animals, inverse_of: :zoo
+  has_many :dogs, inverse_of: :zoo
+end
+
+# Single Table Inheritance: Dog and Cat share the animals table.
+class Animal < SecondaryRecord
+  belongs_to :zoo, inverse_of: :animals
+end
+
+class Dog < Animal
+  belongs_to :zoo, inverse_of: :dogs
+  has_many :toys, inverse_of: :dog
+end
+
+class Cat < Animal
+end
+
+class Toy < ApplicationRecord
+  belongs_to :dog, foreign_key: :animal_id, inverse_of: :toys
+end
+
+# A model outside ApplicationRecord, like ActiveStorage::Attachment.
+class ExternalAttachment < ActiveRecord::Base
+  belongs_to :record, polymorphic: true, inverse_of: :attachment
+end
+
+class Document < ApplicationRecord
+  has_one :attachment, class_name: "ExternalAttachment", as: :record, inverse_of: :record
+end
+
 NAMESPACED_MODELS = [Admin::Group, Admin::Role, Admin::User].freeze
 
 MODELS = [User, Post, Tag, Profile, Avatar, Follow, Notification, Community].freeze

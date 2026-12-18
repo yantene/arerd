@@ -75,4 +75,27 @@ ActiveRecord::Schema.define do
     t.references :group, null: false
     t.references :user, null: false
   end
+
+  create_table :zoos do |t|
+    t.string :name, null: false
+  end
+
+  create_table :animals do |t|
+    t.string :type
+    t.references :zoo, null: false
+    t.string :name, null: false
+  end
+
+  create_table :toys do |t|
+    t.references :animal, null: false
+    t.string :name, null: false
+  end
+
+  create_table :documents do |t|
+    t.string :title, null: false
+  end
+
+  create_table :external_attachments do |t|
+    t.references :record, polymorphic: true, null: false
+  end
 end
