@@ -19,6 +19,13 @@ To test the gem in a Rails app during development:
 - `bin/rails db:erd:mermaid` - Generate Mermaid diagram to stdout
 - `bin/rails db:erd:markdown` - Generate Markdown-wrapped diagram to stdout
 
+### Testing Against a Specific Rails Version
+CI runs a Ruby × Rails matrix using `gemfiles/rails_*.gemfile`. To reproduce one cell locally:
+```bash
+BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle install
+BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle exec rake test
+```
+
 ### Running a Single Test
 ```bash
 bundle exec ruby -Ilib:test test/test_association.rb

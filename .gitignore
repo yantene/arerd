@@ -6,3 +6,6 @@
 /pkg/
 /spec/reports/
 /tmp/
+
+# Lockfiles of the CI matrix gemfiles are resolved per job
+/gemfiles/*.gemfile.lock

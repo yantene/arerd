@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+gemspec path: ".."
+
+eval_gemfile "development.gemfile"
+
+gem "activerecord", "~> 8.1.0"
+gem "railties", "~> 8.1.0"
+gem "sqlite3", "~> 2.0"
