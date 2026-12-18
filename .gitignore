@@ -9,3 +9,6 @@
 
 # Lockfiles of the CI matrix gemfiles are resolved per job
 /gemfiles/*.gemfile.lock
+
+# Mermaid parser used by test/test_mermaid_syntax.rb
+/test/mermaid/node_modules/

@@ -26,6 +26,9 @@ BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle install
 BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle exec rake test
 ```
 
+### Mermaid Syntax Check
+`test/test_mermaid_syntax.rb` parses the generated diagrams with the real Mermaid parser (Node.js, `test/mermaid`). Install it once with `npm ci` in `test/mermaid`; without it the test is skipped locally. CI sets `ARERD_REQUIRE_MERMAID_PARSER=1`, which turns the skip into a failure.
+
 ### Running a Single Test
 ```bash
 bundle exec ruby -Ilib:test test/test_association.rb
