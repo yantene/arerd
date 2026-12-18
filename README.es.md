@@ -138,7 +138,7 @@ erDiagram
 
 ## Cómo leer el diagrama
 
-Las etiquetas de entidad muestran el nombre de la clase y el nombre legible del modelo, como `User (User)` o `User (ユーザー)`. Las líneas de atributos muestran el tipo de Active Record, el nombre de la columna, las claves y el nombre legible del atributo con notas. Los tipos de Active Record desconocidos usan una forma compatible con Mermaid del tipo SQL; por ejemplo, `geometry(4326)` se convierte en `geometry_4326`.
+Las etiquetas de entidad muestran el nombre de la clase y el nombre legible del modelo, como `User (User)` o `User (ユーザー)`. Las líneas de atributos muestran el tipo de Active Record, el nombre de la columna, las claves y el nombre legible del atributo con notas. Los tipos de Active Record desconocidos usan una forma compatible con Mermaid del tipo SQL; por ejemplo, `geometry(4326)` se convierte en `geometry_4326`. Los nombres de columna que Mermaid no acepta, como `full name` o `2fa`, se muestran con nombres compatibles con Mermaid, como `full_name` y `_2fa` (con un sufijo como `_2` si otra columna ya tiene ese nombre), y la nota `column: full name` conserva el nombre de la columna.
 
 | Clave o nota | Significado |
 | --- | --- |

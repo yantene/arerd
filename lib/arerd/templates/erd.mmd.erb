@@ -6,9 +6,9 @@ erDiagram
     <%- notes = entity.notes(column) -%>
     <%= [
       entity.type(column),
-      column.name,
+      entity.name(column),
       (entity.keys(column).join(", ") unless entity.keys(column).empty?),
-      "\"#{Arerd::ErdGenerator.escape(model.human_attribute_name(column.name))}#{" (#{notes.join(", ")})" unless notes.empty?}\""
+      "\"#{Arerd::ErdGenerator.escape("#{model.human_attribute_name(column.name)}#{" (#{notes.join(", ")})" unless notes.empty?}")}\""
     ].compact.join(" ") %>
   <%- end -%>
   }

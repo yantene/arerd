@@ -27,6 +27,19 @@ module Arerd
       token.match?(/\A[0-9]/) ? "_#{token}" : token
     end
 
+    # Names Mermaid accepts as attribute names: a letter or "_", then
+    # letters, digits, "_", "-" and ".". A space or a leading digit breaks
+    # the whole diagram, and quoting the name does not help.
+    MERMAID_NAME = /\A[\p{L}_][\p{L}\p{M}\p{Nd}_.-]*\z/
+
+    # The attribute name. Column names Mermaid does not accept are turned
+    # into a Mermaid-safe name ("full name" -> "full_name", "2fa" -> "_2fa"),
+    # with a suffix ("_2", "_3", ...) when that name is taken by another
+    # column of the model; notes keep the column name.
+    def name(column)
+      attribute_names.fetch(column.name)
+    end
+
     # Markers in Mermaid's order, e.g. ["PK", "FK"].
     def keys(column)
       name = column.name
@@ -42,12 +55,33 @@ module Arerd
       name = column.name
 
       [
+        ("column: #{column.name}" if name(column) != column.name),
         ("nullable" if column.null),
         ("indexed" if indexed_columns.include?(name))
       ].compact
     end
 
     private
+
+    def attribute_names
+      @attribute_names ||= begin
+        names = columns.map(&:name)
+        taken = names.grep(MERMAID_NAME)
+
+        names.to_h do |column_name|
+          next [column_name, column_name] if column_name.match?(MERMAID_NAME)
+
+          base = column_name.gsub(/[^\p{L}\p{M}\p{Nd}_]/, "_")
+          base = "_#{base}" unless base.match?(/\A[\p{L}_]/)
+          name = base
+          suffix = 1
+          name = "#{base}_#{suffix += 1}" while taken.include?(name)
+          taken << name
+
+          [column_name, name]
+        end
+      end
+    end
 
     def primary_key_columns
       @primary_key_columns ||= Array(model.primary_key).map(&:to_s)
