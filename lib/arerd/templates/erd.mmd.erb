@@ -1,28 +1,14 @@
 erDiagram
 <%- models.each do |model| -%>
-  <%- foreign_keys = model.reflect_on_all_associations.map(&:foreign_key).uniq -%>
-  <%- indexes = (model.connection.indexes(model.table_name) rescue []) -%>
-  <%- unique_columns = (indexes.select(&:unique).flat_map(&:columns) rescue []) -%>
+  <%- entity = Arerd::Entity.new(model) -%>
   <%= Arerd::ErdGenerator.entity_id(model) %>["<%= [model.name, "(#{model.model_name.human})"].compact.join(" ") %>"] {
-  <%- model.columns.each do |column| -%>
+  <%- entity.columns.each do |column| -%>
+    <%- notes = entity.notes(column) -%>
     <%= [
       column.type,
       column.name,
-      if model.primary_key == column.name
-        "PK"
-      elsif foreign_keys.include?(column.name)
-        "FK"
-      elsif unique_columns.include?(column.name)
-        "UK"
-      end,
-      "\"#{
-        model.human_attribute_name(column.name)
-      }#{
-        [
-          column.null ? "nullable" : nil,
-          (indexes.any? { |idx| idx.columns.include?(column.name) } ? "indexed" : nil),
-        ].compact.join(", ").then { |c| c == "" ? "" : " (#{c})" }
-      }\"",
+      (entity.keys(column).join(", ") unless entity.keys(column).empty?),
+      "\"#{model.human_attribute_name(column.name)}#{" (#{notes.join(", ")})" unless notes.empty?}\""
     ].compact.join(" ") %>
   <%- end -%>
   }

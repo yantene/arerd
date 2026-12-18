@@ -108,4 +108,37 @@ ActiveRecord::Schema.define do
     t.references :walker
     t.references :sitter, null: false
   end
+
+  # Composite primary key, referenced by a composite foreign key.
+  create_table :books, primary_key: [:shelf_id, :book_no] do |t|
+    t.integer :shelf_id, null: false
+    t.integer :book_no, null: false
+    t.string :title, null: false
+  end
+
+  create_table :pages do |t|
+    t.integer :shelf_id, null: false
+    t.integer :book_no, null: false
+    t.integer :number, null: false
+  end
+
+  create_table :accounts do |t|
+    t.string :name, null: false
+  end
+
+  # Primary key that is also a foreign key.
+  create_table :account_settings, primary_key: :account_id do |t|
+    t.string :theme
+  end
+
+  create_table :licenses do |t|
+    t.string :code, null: false
+    t.string :country, null: false
+    t.string :serial, null: false
+    t.string :region
+    t.string :region_code
+    t.index [:code, :country], unique: true
+    t.index :serial, unique: true
+    t.index "lower(region_code)", name: "index_licenses_on_lower_region_code"
+  end
 end
