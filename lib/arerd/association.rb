@@ -250,20 +250,29 @@ module Arerd
     # Whether a has_many / has_one on the parent draws the relationship of
     # this belongs_to on model: it targets model and has this belongs_to as
     # its inverse. A belongs_to declared on an abstract class is inherited by
-    # several models, and each relationship is checked on its own.
+    # several models, and each relationship is checked on its own. The
+    # has_many may also be declared on an STI subclass of the parent.
     def self.drawn_from_parent?(belongs_to, parent, model)
-      parent.reflect_on_all_associations.any? do |reflection|
-        next false unless %i[has_many has_one].include?(reflection.macro) && !reflection.options[:through]
-
-        target = resolved_class(reflection)
-        next false unless target && target.base_class == model.base_class
-
-        inverse, = find_inverse(reflection, parent)
-        inverse && inverse.name == belongs_to.name &&
-          inverse.active_record.base_class == belongs_to.active_record.base_class
+      parents = [parent, *parent.descendants.select { |klass| klass.table_name == parent.table_name }]
+      parents.any? do |owner|
+        owner.reflect_on_all_associations.any? do |reflection|
+          drawn_by?(reflection, owner, belongs_to, model)
+        end
       end
     end
     private_class_method :drawn_from_parent?
+
+    def self.drawn_by?(reflection, owner, belongs_to, model)
+      return false unless %i[has_many has_one].include?(reflection.macro) && !reflection.options[:through]
+
+      target = resolved_class(reflection)
+      return false unless target && target.base_class == model.base_class
+
+      inverse, = find_inverse(reflection, owner)
+      inverse && inverse.name == belongs_to.name &&
+        inverse.active_record.base_class == belongs_to.active_record.base_class
+    end
+    private_class_method :drawn_by?
 
     def self.label(association)
       "#{association.active_record.name}##{association.name}"

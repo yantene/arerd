@@ -11,6 +11,8 @@ ActiveRecord::Schema.define do
     t.references :sf_author
     t.integer :radius
   end
+  create_table(:sf_members) { |t| t.string :type }
+  create_table(:sf_docs) { |t| t.references :author, null: false }
 end
 
 class StiForeignKeyRecord < ActiveRecord::Base
@@ -26,6 +28,28 @@ end
 
 class SfCircle < SfShape
   belongs_to :sf_author, optional: true, inverse_of: :sf_circles
+end
+
+# A has_many declared only on an STI subclass, whose belongs_to points to the
+# base class.
+class SfMember < StiForeignKeyRecord
+end
+
+class SfAdmin < SfMember
+  has_many :sf_docs, foreign_key: :author_id
+end
+
+class SfDoc < StiForeignKeyRecord
+  belongs_to :author, class_name: "SfMember"
+end
+
+describe "has_many declared on an STI subclass" do
+  it "draws the relationship once, from the has_many" do
+    collected = Arerd::ErdGenerator.collect([SfMember, SfAdmin, SfDoc])
+    lines = collected[:associations].map { |a| [a.left_model.name, a.left_association_name, a.right_model.name, a.right_association_name] }
+
+    assert_equal [["SfMember", :sf_docs, "SfDoc", :author]], lines
+  end
 end
 
 describe "foreign keys of STI subclasses" do
