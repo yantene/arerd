@@ -39,6 +39,10 @@ class HpTeam < HabtmPairingRecord
   has_and_belongs_to_many :hp_members
 end
 
+class HpCaptain < HpTeam # redeclares the same association (same keys)
+  has_and_belongs_to_many :hp_members, foreign_key: :hp_team_id
+end
+
 describe "has_and_belongs_to_many pairing" do
   def build(models)
     result = nil
@@ -58,7 +62,7 @@ describe "has_and_belongs_to_many pairing" do
 
   it "pairs a side declared on an STI subclass with the side on the other model" do
     collected = nil
-    _, err = capture_io { collected = Arerd::ErdGenerator.collect([HpMember, HpCoach, HpTeam]) }
+    _, err = capture_io { collected = Arerd::ErdGenerator.collect([HpMember, HpCoach, HpTeam, HpCaptain]) }
 
     names = collected[:associations].map { |a| [a.left_association_name, a.right_association_name].map(&:to_s).sort }
     assert_equal [%w[hp_members hp_teams]], names

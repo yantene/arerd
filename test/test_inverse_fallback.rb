@@ -34,6 +34,18 @@ ActiveRecord::Schema.define do
   create_table(:if_boxes) { |t| t.string :name }
   create_table(:if_items) { |t| t.references :if_box }
 
+  create_table(:if_zoos) { |t| t.string :name }
+  create_table(:if_animals) do |t|
+    t.string :type
+    t.references :if_zoo
+  end
+
+  create_table(:if_parks) { |t| t.string :name }
+  create_table(:if_trees) do |t|
+    t.string :type
+    t.references :if_park
+  end
+
   create_table(:if_posts) { |t| t.string :title }
   create_table(:if_comments) { |t| t.references :target, polymorphic: true }
 end
@@ -113,9 +125,35 @@ class IfComment < InverseFallbackRecord
   belongs_to :target, polymorphic: true
 end
 
+# The belongs_to is declared only on an STI subclass of the has_many target.
+class IfZoo < InverseFallbackRecord
+  has_many :if_animals
+end
+
+class IfAnimal < InverseFallbackRecord
+end
+
+class IfDog < IfAnimal
+  belongs_to :if_zoo, optional: true
+end
+
+# The belongs_to is redeclared on an STI subclass, and a scope hides the
+# inverse from Rails.
+class IfPark < InverseFallbackRecord
+  has_many :if_trees, -> { order(:id) }
+end
+
+class IfTree < InverseFallbackRecord
+  belongs_to :if_park, optional: true
+end
+
+class IfOak < IfTree
+  belongs_to :if_park
+end
+
 IF_MODELS = [
   IfWriter, IfEssay, IfList, IfEntry, IfAuthor, IfArticle, IfEmployee, IfStudent, IfCourse,
-  IfCountry, IfCity, IfBox, IfItem, IfPost, IfComment
+  IfCountry, IfCity, IfBox, IfItem, IfPost, IfComment, IfZoo, IfAnimal, IfDog, IfPark, IfTree, IfOak
 ].freeze
 
 describe "associations whose inverse Rails cannot find" do
@@ -163,6 +201,14 @@ describe "associations whose inverse Rails cannot find" do
 
   it "matches a polymorphic has_many with the belongs_to named in as:" do
     assert_equal [["IfPost", :if_comments, "IfComment", :target]], lines(IfPost, IfComment)
+  end
+
+  it "matches a has_many with a belongs_to declared on an STI subclass of its target" do
+    assert_equal [["IfZoo", :if_animals, "IfAnimal", :if_zoo]], lines(IfZoo, IfAnimal)
+  end
+
+  it "takes a belongs_to redeclared on an STI subclass as the same one, not as another candidate" do
+    assert_equal [["IfPark", :if_trees, "IfTree", :if_park]], lines(IfPark, IfTree)
   end
 
   it "draws a belongs_to without has_many / has_one from the parent, labelled with the belongs_to only" do

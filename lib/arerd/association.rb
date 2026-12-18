@@ -152,7 +152,9 @@ module Arerd
     # false (with a warning) when several match and inverse_of: picks none.
     def self.habtm_pair(association, target, model)
       own = model.base_class
-      reflections = sti_family(target).flat_map { |klass| klass.reflect_on_all_associations(:has_and_belongs_to_many) }.uniq
+      reflections = sti_family(target)
+        .flat_map { |klass| klass.reflect_on_all_associations(:has_and_belongs_to_many) }
+        .uniq(&:name)
       candidates = reflections.select do |other|
         other.join_table == association.join_table &&
           other.foreign_key.to_s == association.association_foreign_key.to_s &&
@@ -202,9 +204,9 @@ module Arerd
     # with the reason when there is none.
     #
     # Rails' own inverse comes first (inverse_of:, or found automatically).
-    # When Rails finds none, the belongs_to on the other model that uses the
-    # same foreign key and points back to this model is taken, if exactly one
-    # does; for has_many ..., as: the polymorphic belongs_to named by as:.
+    # When Rails finds none, the belongs_to on the other model (or one of its
+    # STI subclasses) that uses the same foreign key and points back to this
+    # model is taken, if exactly one does; for has_many ..., as: the polymorphic belongs_to named by as:.
     # inverse_of: naming an association that does not exist is reported as
     # it is, since it is a mistake in the model.
     def self.find_inverse(association, model)
@@ -237,7 +239,12 @@ module Arerd
       own = model.base_class
       polymorphic_name = association.options[:as]&.to_sym
 
-      association.klass.reflect_on_all_associations(:belongs_to).select do |belongs_to|
+      # A belongs_to redeclared on an STI subclass is the same association;
+      # the target's own declaration comes first and is kept.
+      belongs_tos = sti_family(association.klass)
+        .flat_map { |klass| klass.reflect_on_all_associations(:belongs_to) }
+        .uniq(&:name)
+      belongs_tos.select do |belongs_to|
         next false unless Array(belongs_to.foreign_key).map(&:to_s) == foreign_key
 
         if polymorphic_name
