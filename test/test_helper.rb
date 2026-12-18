@@ -9,6 +9,7 @@ require "minitest/autorun"
 
 # Setup DB connection and schema for all tests
 ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:")
+ActiveRecord::Migration.verbose = false
 require_relative "support/schema"
 require_relative "support/models"
 

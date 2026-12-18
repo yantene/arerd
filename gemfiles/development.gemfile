@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+# Development and test dependencies shared by the root Gemfile and every
+# gemfiles/rails_*.gemfile used by the CI matrix.
+group :development, :test do
+  gem "irb"
+  gem "rake"
+  gem "minitest"
+  gem "standard"
+end

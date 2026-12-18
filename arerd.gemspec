@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = "Provides a Rake task that extracts entity-relationship information from ActiveRecord models and generates an ER diagram in Mermaid notation."
   spec.homepage = "https://github.com/yantene/arerd"
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 3.1.0"
+  spec.required_ruby_version = ">= 3.2.0"
 
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
 
@@ -33,10 +33,10 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   # The upper bound reflects what is actually verified. Raise it only after
-  # confirming the test suite passes against the new Rails major.
-  spec.add_dependency "rails", ">= 6.0", "< 9"
-
-  spec.add_development_dependency "sqlite3", "~> 2.0"
+  # confirming the test suite passes against the new Rails major, and add
+  # a matching gemfiles/rails_*.gemfile to the CI matrix.
+  spec.add_dependency "activerecord", ">= 7.1", "< 9"
+  spec.add_dependency "railties", ">= 7.1", "< 9"
 
   # For more information and examples about making a new gem, check out our
   # guide at: https://bundler.io/guides/creating_gem.html
