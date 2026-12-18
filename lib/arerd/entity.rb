@@ -40,6 +40,30 @@ module Arerd
       attribute_names.fetch(column.name)
     end
 
+    # The human attribute name. human_attribute_name reads "." as a path
+    # through associations ("x.y" -> the "y" of association "x"), so for a
+    # column name containing "." the whole name is looked up instead, as
+    # human_attribute_name would (the model and its ancestors, then
+    # attributes.*), falling back to the humanized column name.
+    def label(column)
+      name = column.name
+      return model.human_attribute_name(name) unless name.include?(".")
+
+      scopes = model.lookup_ancestors.map { |klass| [model.i18n_scope, :attributes, klass.model_name.i18n_key] }
+      scopes << [:attributes]
+      scopes.each do |scope|
+        translation = I18n.t(name, scope:, separator: UNSPLIT_SEPARATOR, default: nil)
+        return translation if translation
+      end
+
+      name.humanize
+    end
+
+    # An I18n key separator that no column name contains, so that "x.y" is
+    # looked up as one key.
+    UNSPLIT_SEPARATOR = "\u0001"
+    private_constant :UNSPLIT_SEPARATOR
+
     # Markers in Mermaid's order, e.g. ["PK", "FK"].
     def keys(column)
       name = column.name
