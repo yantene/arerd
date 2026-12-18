@@ -26,11 +26,14 @@ module Arerd
 
     # Makes text safe inside a double-quoted Mermaid string. Mermaid decodes
     # entity codes like #quot; there, so "#" is encoded first (#35;) to keep
-    # a literal "#lt;" from turning into "<". Line breaks become spaces.
+    # a literal "#lt;" from turning into "<". "%" and "\\" break an entity
+    # label, so they are encoded too. Line breaks become spaces.
     def self.escape(text)
       text.to_s
         .gsub("#", "#35;")
         .gsub('"', "#quot;")
+        .gsub("%", "#37;")
+        .gsub("\\", "#92;")
         .gsub(/\r\n|\r|\n/, " ")
     end
 

@@ -160,7 +160,7 @@ Las líneas de relación tienen la forma `Left <cardinality> Right : "associatio
 | Right `o{` | Cero o más hijos, para `has_many`, `has_and_belongs_to_many` o un `belongs_to` al que no apunta ningún `has_many` ni `has_one` |
 | Right `o|` | Cero o un hijo, para `has_one` |
 
-Las etiquetas escapan `"` como `#quot;` y `#` como `#35;`, por lo que las etiquetas traducidas pueden contener cualquier carácter.
+Las etiquetas escapan `"` como `#quot;`, `#` como `#35;`, `%` como `#37;` y `\` como `#92;`, por lo que las etiquetas traducidas pueden contener cualquier carácter.
 
 ## Qué se incluye
 

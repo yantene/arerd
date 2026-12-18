@@ -160,7 +160,7 @@ As linhas de relacionamento têm o formato `Left <cardinality> Right : "associat
 | Right `o{` | Zero ou mais registros filhos, para `has_many`, `has_and_belongs_to_many` ou um `belongs_to` para o qual nenhum `has_many` ou `has_one` aponta |
 | Right `o|` | Zero ou um registro filho, para `has_one` |
 
-Os rótulos escapam `"` como `#quot;` e `#` como `#35;`, portanto podem conter quaisquer caracteres traduzidos.
+Os rótulos escapam `"` como `#quot;`, `#` como `#35;`, `%` como `#37;` e `\` como `#92;`, portanto podem conter quaisquer caracteres traduzidos.
 
 ## O que está incluído
 
