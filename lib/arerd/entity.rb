@@ -32,8 +32,13 @@ module Arerd
     # the whole diagram, and quoting the name does not help.
     MERMAID_NAME = /\A[\p{L}_][\p{L}\p{M}\p{Nd}_.-]*\z/
 
+    # Mermaid reads these as key markers wherever they stand, so a column
+    # named like them (in any case) breaks the attribute line.
+    KEY_MARKER_NAME = /\A(?:PK|FK|UK)\z/i
+
     # The attribute name. Column names Mermaid does not accept are turned
-    # into a Mermaid-safe name ("full name" -> "full_name", "2fa" -> "_2fa"),
+    # into a Mermaid-safe name ("full name" -> "full_name", "2fa" -> "_2fa",
+    # "PK" -> "_PK"),
     # with a suffix ("_2", "_3", ...) when that name is taken by another
     # column of the model; notes keep the column name.
     def name(column)
@@ -87,16 +92,20 @@ module Arerd
 
     private
 
+    def mermaid_name?(name)
+      name.match?(MERMAID_NAME) && !name.match?(KEY_MARKER_NAME)
+    end
+
     def attribute_names
       @attribute_names ||= begin
         names = columns.map(&:name)
-        taken = names.grep(MERMAID_NAME)
+        taken = names.select { |column_name| mermaid_name?(column_name) }
 
         names.to_h do |column_name|
-          next [column_name, column_name] if column_name.match?(MERMAID_NAME)
+          next [column_name, column_name] if mermaid_name?(column_name)
 
           base = column_name.gsub(/[^\p{L}\p{M}\p{Nd}_]/, "_")
-          base = "_#{base}" unless base.match?(/\A[\p{L}_]/)
+          base = "_#{base}" unless base.match?(/\A[\p{L}_]/) && !base.match?(KEY_MARKER_NAME)
           name = base
           suffix = 1
           name = "#{base}_#{suffix += 1}" while taken.include?(name)

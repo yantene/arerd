@@ -138,7 +138,7 @@ erDiagram
 
 ## 図の読み方
 
-エンティティラベルにはクラス名と人間向けのモデル名が表示されます。例: `User (User)` または `User (ユーザー)`。属性行には Active Record の型、カラム名、キー、人間向けの属性名と注記が表示されます。不明な Active Record 型は SQL 型を Mermaid で安全な形式にして使用します。たとえば `geometry(4326)` は `geometry_4326` になります。`full name` や `2fa` のように Mermaid が受け付けないカラム名は、`full_name` や `_2fa` のような Mermaid で安全な名前で表示し (ほかのカラムと名前が重なる場合は `_2` などを付けます)、注記 `column: full name` に元のカラム名を残します。
+エンティティラベルにはクラス名と人間向けのモデル名が表示されます。例: `User (User)` または `User (ユーザー)`。属性行には Active Record の型、カラム名、キー、人間向けの属性名と注記が表示されます。不明な Active Record 型は SQL 型を Mermaid で安全な形式にして使用します。たとえば `geometry(4326)` は `geometry_4326` になります。`full name`、`2fa`、キーの印と同じ `PK`・`FK`・`UK` のように Mermaid が受け付けないカラム名は、`full_name`、`_2fa`、`_PK` のような Mermaid で安全な名前で表示し (ほかのカラムと名前が重なる場合は `_2` などを付けます)、注記 `column: full name` に元のカラム名を残します。
 
 | キーまたは注記 | 意味 |
 | --- | --- |

@@ -15,6 +15,9 @@ ActiveRecord::Schema.define do
     t.string "a²"
     t.string "a_"
     t.string 'say "hi"'
+    t.string "pk"
+    t.string "FK"
+    t.string "Uk"
   end
 end
 
@@ -56,6 +59,12 @@ describe "column names" do
 
     assert_equal names.uniq, names
     assert_includes attribute_lines, %(string a__2 "A² (column: a², nullable)")
+  end
+
+  it "renames columns named like the key markers PK, FK and UK, in any case" do
+    assert_includes attribute_lines, %(string _pk "Pk (column: pk, nullable)")
+    assert_includes attribute_lines, %(string _FK "Fk (column: FK, nullable)")
+    assert_includes attribute_lines, %(string _Uk "Uk (column: Uk, nullable)")
   end
 
   it "escapes the column name in the comment" do

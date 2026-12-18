@@ -136,7 +136,7 @@ erDiagram
 
 ## Reading the diagram
 
-Entity labels show the class name and human model name, such as `User (User)` or `User (ユーザー)`. Attribute lines show the Active Record type, column name, keys, and human attribute name with notes. Unknown Active Record types use a Mermaid-safe form of the SQL type, for example `geometry(4326)` becomes `geometry_4326`. Column names that Mermaid does not accept, such as `full name` or `2fa`, are shown as Mermaid-safe names such as `full_name` and `_2fa` (with a suffix such as `_2` if another column already has that name), and the note `column: full name` keeps the column name.
+Entity labels show the class name and human model name, such as `User (User)` or `User (ユーザー)`. Attribute lines show the Active Record type, column name, keys, and human attribute name with notes. Unknown Active Record types use a Mermaid-safe form of the SQL type, for example `geometry(4326)` becomes `geometry_4326`. Column names that Mermaid does not accept, such as `full name`, `2fa`, or the key markers `PK`, `FK`, and `UK`, are shown as Mermaid-safe names such as `full_name`, `_2fa`, and `_PK` (with a suffix such as `_2` if another column already has that name), and the note `column: full name` keeps the column name.
 
 | Key or note | Meaning |
 | --- | --- |

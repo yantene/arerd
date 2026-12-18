@@ -138,7 +138,7 @@ erDiagram
 
 ## Como ler o diagrama
 
-Os rótulos das entidades mostram o nome da classe e o nome legível do modelo, como `User (User)` ou `User (ユーザー)`. As linhas de atributos mostram o tipo Active Record, o nome da coluna, as chaves e o nome legível do atributo com observações. Tipos Active Record desconhecidos usam uma forma compatível com Mermaid do tipo SQL; por exemplo, `geometry(4326)` se torna `geometry_4326`. Nomes de colunas que o Mermaid não aceita, como `full name` ou `2fa`, aparecem com nomes compatíveis com Mermaid, como `full_name` e `_2fa` (com um sufixo como `_2` se outra coluna já tiver esse nome), e a observação `column: full name` mantém o nome da coluna.
+Os rótulos das entidades mostram o nome da classe e o nome legível do modelo, como `User (User)` ou `User (ユーザー)`. As linhas de atributos mostram o tipo Active Record, o nome da coluna, as chaves e o nome legível do atributo com observações. Tipos Active Record desconhecidos usam uma forma compatível com Mermaid do tipo SQL; por exemplo, `geometry(4326)` se torna `geometry_4326`. Nomes de colunas que o Mermaid não aceita, como `full name`, `2fa` ou os marcadores de chave `PK`, `FK` e `UK`, aparecem com nomes compatíveis com Mermaid, como `full_name`, `_2fa` e `_PK` (com um sufixo como `_2` se outra coluna já tiver esse nome), e a observação `column: full name` mantém o nome da coluna.
 
 | Chave ou observação | Significado |
 | --- | --- |
