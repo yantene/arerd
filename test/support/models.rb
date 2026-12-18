@@ -60,4 +60,23 @@ class Community < ApplicationRecord
   has_and_belongs_to_many :users, inverse_of: :communities
 end
 
+module Admin
+  def self.table_name_prefix = "admin_"
+
+  class User < ApplicationRecord
+    has_many :roles, inverse_of: :user
+    has_and_belongs_to_many :groups, inverse_of: :users
+  end
+
+  class Role < ApplicationRecord
+    belongs_to :user, inverse_of: :roles
+  end
+
+  class Group < ApplicationRecord
+    has_and_belongs_to_many :users, inverse_of: :groups
+  end
+end
+
+NAMESPACED_MODELS = [Admin::Group, Admin::Role, Admin::User].freeze
+
 MODELS = [User, Post, Tag, Profile, Avatar, Follow, Notification, Community].freeze

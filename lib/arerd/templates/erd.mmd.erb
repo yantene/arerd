@@ -3,7 +3,7 @@ erDiagram
   <%- foreign_keys = model.reflect_on_all_associations.map(&:foreign_key).uniq -%>
   <%- indexes = (model.connection.indexes(model.table_name) rescue []) -%>
   <%- unique_columns = (indexes.select(&:unique).flat_map(&:columns) rescue []) -%>
-  <%= model.name %>["<%= [model.name, "(#{model.model_name.human})"].compact.join(" ") %>"] {
+  <%= Arerd::ErdGenerator.entity_id(model) %>["<%= [model.name, "(#{model.model_name.human})"].compact.join(" ") %>"] {
   <%- model.columns.each do |column| -%>
     <%= [
       column.type,
@@ -30,13 +30,13 @@ erDiagram
 
 <%- associations.each do |association| -%>
   <%=
-    association.left_model.name
+    Arerd::ErdGenerator.entity_id(association.left_model)
   %> <%=
     { one: "||", many: "}o", optional_one: "|o", optional_many: "}o" }[association.left_side_multiplicity]
   %>--<%=
     { one: "||", many: "o{", optional_one: "o|", optional_many: "o{" }[association.right_side_multiplicity]
   %> <%=
-    association.right_model.name
+    Arerd::ErdGenerator.entity_id(association.right_model)
   %> : "<%=
     "#{association.left_association_name} / #{association.right_association_name}"
   %>"

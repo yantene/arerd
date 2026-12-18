@@ -57,4 +57,22 @@ ActiveRecord::Schema.define do
     t.index :user_id
     t.index [:community_id, :user_id], unique: true
   end
+
+  create_table :admin_users do |t|
+    t.string :name, null: false
+  end
+
+  create_table :admin_roles do |t|
+    t.references :user, null: false, foreign_key: {to_table: :admin_users}
+    t.string :name, null: false
+  end
+
+  create_table :admin_groups do |t|
+    t.string :name, null: false
+  end
+
+  create_table :admin_groups_users, id: false do |t|
+    t.references :group, null: false
+    t.references :user, null: false
+  end
 end
