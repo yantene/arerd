@@ -304,15 +304,22 @@ module Arerd
     private_class_method :drawn_by?
 
     # The class whose entity stands for klass: its STI base class, or the
-    # nearest superclass sharing its table. A subclass with a table of its
+    # topmost superclass sharing its table. A subclass with a table of its
     # own (self.table_name = ...) is not STI and is an entity of its own,
-    # although Rails gives it the base_class of its superclass. Abstract
-    # classes and nil are returned as they are.
+    # although Rails gives it the base_class of its superclass; its own
+    # subclasses use the table of that base class again. Abstract classes
+    # and nil are returned as they are.
     def self.entity_class(klass)
       return klass if klass.nil? || klass.abstract_class?
 
-      klass = klass.superclass while klass != klass.base_class && klass.superclass.table_name == klass.table_name
-      klass
+      base = klass.base_class
+      entity = klass
+      ancestor = klass
+      until ancestor == base
+        ancestor = ancestor.superclass
+        entity = ancestor if !ancestor.abstract_class? && ancestor.table_name == klass.table_name
+      end
+      entity
     end
 
     # A class and its STI subclasses (those sharing its table), any of which

@@ -12,6 +12,8 @@ ActiveRecord::Schema.define do
     t.references :st_reason, null: false
   end
   create_table(:st_reasons) { |t| t.string :text }
+  create_table(:st_vehicles) { |t| t.string :type }
+  create_table(:st_trucks) { |t| t.string :type }
 end
 
 class SubclassTableRecord < ActiveRecord::Base
@@ -28,6 +30,18 @@ class StArchivedPerson < StPerson
 end
 
 class StReason < SubclassTableRecord
+end
+
+# A subclass of a subclass with a table of its own: Rails gives it the
+# table of its base class, not that of its superclass.
+class StVehicle < SubclassTableRecord
+end
+
+class StTruck < StVehicle
+  self.table_name = "st_trucks"
+end
+
+class StBigTruck < StTruck
 end
 
 describe "a subclass with a table of its own" do
@@ -47,5 +61,12 @@ describe "a subclass with a table of its own" do
     mermaid = Arerd::ErdGenerator.generate_mermaid(**collected)
 
     assert_includes mermaid, %(integer st_reason_id FK "St reason (indexed)")
+  end
+
+  it "folds its subclasses into the entity of the table they use" do
+    assert_equal "st_vehicles", StBigTruck.table_name
+
+    models = Arerd::ErdGenerator.collect([StVehicle, StTruck, StBigTruck])[:models]
+    assert_equal [StTruck, StVehicle], models
   end
 end
