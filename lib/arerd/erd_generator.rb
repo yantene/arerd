@@ -8,9 +8,12 @@ module Arerd
     MARKDOWN_TEMPLATE_PATH = File.expand_path("./templates/erd.md.erb", __dir__)
 
     # Mermaid entity IDs may not contain "::", so namespaced class names are
-    # joined with "__" instead. The label keeps the original class name.
+    # joined with "-" instead. "-" cannot appear in a Ruby constant name, so
+    # two different classes never map to the same ID (unlike "__", which
+    # would turn both Admin::User and Admin__User into Admin__User).
+    # The label keeps the original class name.
     def self.entity_id(model)
-      model.name.gsub("::", "__")
+      model.name.gsub("::", "-")
     end
 
     def self.generate_markdown(models:, associations:)

@@ -21,8 +21,15 @@ describe "namespaced models" do
   end
 
   it "uses Mermaid-safe entity IDs and keeps the class name in the label" do
-    assert_includes mermaid, %(Admin__User["Admin::User (User)"] {)
-    assert_includes mermaid, %(Admin__User ||--o{ Admin__Role : "roles / user")
+    assert_includes mermaid, %(Admin-User["Admin::User (User)"] {)
+    assert_includes mermaid, %(Admin-User ||--o{ Admin-Role : "roles / user")
     refute_match(/^\s*Admin::/, mermaid)
+  end
+
+  it "never maps two different class names to the same entity ID" do
+    namespaced = Struct.new(:name).new("Admin::User")
+    lookalike = Struct.new(:name).new("Admin__User")
+
+    refute_equal Arerd::ErdGenerator.entity_id(namespaced), Arerd::ErdGenerator.entity_id(lookalike)
   end
 end
