@@ -10,6 +10,9 @@ require "minitest/autorun"
 # Setup DB connection and schema for all tests
 ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:")
 ActiveRecord::Migration.verbose = false
+# Match a Rails application's defaults (new_framework_defaults since Rails 5.0),
+# where belongs_to is required unless declared optional.
+ActiveRecord::Base.belongs_to_required_by_default = true
 require_relative "support/schema"
 require_relative "support/models"
 

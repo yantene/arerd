@@ -113,6 +113,24 @@ class Document < ApplicationRecord
   has_one :attachment, class_name: "ExternalAttachment", as: :record, inverse_of: :record
 end
 
+# Apps upgraded from Rails 4 often keep belongs_to_required_by_default = false.
+class LegacyRecord < ApplicationRecord
+  self.abstract_class = true
+  self.belongs_to_required_by_default = false
+end
+
+class Owner < LegacyRecord
+  has_many :pets, inverse_of: :owner
+  has_many :walked_pets, class_name: "Pet", foreign_key: :walker_id, inverse_of: :walker
+  has_many :sat_pets, class_name: "Pet", foreign_key: :sitter_id, inverse_of: :sitter
+end
+
+class Pet < LegacyRecord
+  belongs_to :owner, inverse_of: :pets # optional by the config
+  belongs_to :walker, class_name: "Owner", required: false, inverse_of: :walked_pets # legacy option
+  belongs_to :sitter, class_name: "Owner", optional: false, inverse_of: :sat_pets # explicitly required
+end
+
 NAMESPACED_MODELS = [Admin::Group, Admin::Role, Admin::User].freeze
 
 MODELS = [User, Post, Tag, Profile, Avatar, Follow, Notification, Community].freeze

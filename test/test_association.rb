@@ -4,6 +4,29 @@ require "minitest/autorun"
 
 describe Arerd::Association do
   describe ".build" do
+    describe "belongs_to optionality" do
+      def parent_side(model, name)
+        Arerd::Association.build(model.reflect_on_association(name)).left_side_multiplicity
+      end
+
+      it "is optional when belongs_to_required_by_default is false" do
+        assert_equal :optional_one, parent_side(Owner, :pets)
+        assert Pet.new(sitter: Owner.new(name: "s")).valid?, "Rails itself must treat owner as optional"
+      end
+
+      it "honours the legacy required: false option" do
+        assert_equal :optional_one, parent_side(Owner, :walked_pets)
+      end
+
+      it "is required when declared optional: false despite the config" do
+        assert_equal :one, parent_side(Owner, :sat_pets)
+      end
+
+      it "is required by default in a Rails application" do
+        assert_equal :one, parent_side(User, :posts)
+      end
+    end
+
     describe "has_one and belongs_to associations" do
       it "creates a :one - :optional_one association" do
         assoc = User.reflect_on_association(:profile)
