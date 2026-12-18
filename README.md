@@ -174,7 +174,7 @@ Labels escape `"` as `#quot;` and `#` as `#35;`, so translated labels may contai
 - The two sides of a `has_and_belongs_to_many` are paired by their join table and foreign keys, and one of them draws the relationship. `inverse_of:` is not needed. A side without a pair draws it alone.
 - `has_many :through` and `has_one :through` are omitted because they derive from other associations.
 - A polymorphic `belongs_to` is drawn from each `has_many ... as:` or `has_one ... as:` that points to it.
-- The parent side is required (`||`) when Rails enforces the `belongs_to` or its foreign key columns are all `NOT NULL`. Otherwise it is optional (`|o`). Arerd reads the presence validation Rails registers, respecting `optional:`, legacy `required:`, and `belongs_to_required_by_default`. A `NOT NULL` foreign key makes the parent required even with `optional: true`, because the database rejects a row without it. For a polymorphic `belongs_to`, only the validation counts.
+- The parent side is required (`||`) when Rails enforces the `belongs_to` or its foreign key columns are all `NOT NULL`. Otherwise it is optional (`|o`). Arerd reads the presence validation Rails registers, respecting `optional:`, legacy `required:`, and `belongs_to_required_by_default`; a presence validation with `if:`, `unless:`, `on:`, `allow_nil:`, or `allow_blank:` does not count. A `NOT NULL` foreign key makes the parent required even with `optional: true`, because the database rejects a row without it. For a polymorphic `belongs_to`, only the validation counts.
 - Warnings go to STDERR with the `[arerd]` prefix and name the model and association.
 
 For example:

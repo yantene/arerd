@@ -176,7 +176,7 @@ Os rótulos escapam `"` como `#quot;` e `#` como `#35;`, portanto podem conter q
 - Os dois lados de um `has_and_belongs_to_many` são pareados pela tabela de junção e pelas chaves estrangeiras, e apenas um deles desenha o relacionamento. `inverse_of:` não é necessário. Um lado sem par o desenha sozinho.
 - `has_many :through` e `has_one :through` são omitidos porque derivam de outras associações.
 - Um `belongs_to` polimórfico é desenhado a partir de cada `has_many ... as:` ou `has_one ... as:` que aponta para ele.
-- O lado pai é obrigatório (`||`) quando o Rails exige o `belongs_to` ou quando todas as colunas da sua chave estrangeira são `NOT NULL`. Caso contrário, é opcional (`|o`). Arerd lê a validação de presença registrada pelo Rails, respeitando `optional:`, `required:` legado e `belongs_to_required_by_default`. Uma chave estrangeira `NOT NULL` torna o pai obrigatório mesmo com `optional: true`, porque o banco de dados rejeita uma linha sem ele. Para um `belongs_to` polimórfico, só a validação conta.
+- O lado pai é obrigatório (`||`) quando o Rails exige o `belongs_to` ou quando todas as colunas da sua chave estrangeira são `NOT NULL`. Caso contrário, é opcional (`|o`). Arerd lê a validação de presença registrada pelo Rails, respeitando `optional:`, `required:` legado e `belongs_to_required_by_default`; uma validação de presença com `if:`, `unless:`, `on:`, `allow_nil:` ou `allow_blank:` não conta. Uma chave estrangeira `NOT NULL` torna o pai obrigatório mesmo com `optional: true`, porque o banco de dados rejeita uma linha sem ele. Para um `belongs_to` polimórfico, só a validação conta.
 - Os avisos vão para STDERR com o prefixo `[arerd]` e indicam o modelo e a associação.
 
 Por exemplo:

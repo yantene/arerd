@@ -285,7 +285,9 @@ module Arerd
     # Rails registers a presence validation for every required belongs_to,
     # after resolving optional:, the legacy required: and the model's
     # belongs_to_required_by_default. Reading that validation back keeps
-    # arerd in line with what Rails actually enforces.
+    # arerd in line with what Rails actually enforces. A presence validation
+    # with a condition (if:, unless:, on:) or allow_nil: / allow_blank: does
+    # not make the parent required: some children may still have none.
     #
     # A belongs_to whose foreign key columns are all NOT NULL is required
     # too, whatever Rails validates: the database rejects a child without a
@@ -298,7 +300,9 @@ module Arerd
     def self.parent_multiplicity(belongs_to, child)
       child = belongs_to.active_record unless child <= belongs_to.active_record
       required = child.validators_on(belongs_to.name).any? do |validator|
-        validator.is_a?(ActiveModel::Validations::PresenceValidator)
+        validator.is_a?(ActiveModel::Validations::PresenceValidator) &&
+          !validator.options.key?(:if) && !validator.options.key?(:unless) && !validator.options.key?(:on) &&
+          !validator.options[:allow_nil] && !validator.options[:allow_blank]
       end
 
       (required || not_null_foreign_key?(belongs_to, child)) ? :one : :optional_one
