@@ -16,7 +16,7 @@ module Arerd
 
     # The attribute type. Columns of a type Active Record does not map have no
     # type; their SQL type is turned into a Mermaid-safe token instead
-    # (letters, digits and "_", not starting with a digit), e.g.
+    # (letters, digits and "_", not starting with a digit or a key marker), e.g.
     # "geometry(4326)" -> "geometry_4326".
     def type(column)
       return column.type.to_s if column.type
@@ -24,16 +24,25 @@ module Arerd
       token = column.sql_type.to_s.gsub(/[^A-Za-z0-9_]+/, "_").gsub(/\A_+|_+\z/, "")
       return "unknown" if token.empty?
 
-      token.match?(/\A[0-9]/) ? "_#{token}" : token
+      (token.match?(/\A[0-9]/) || token.match?(KEY_MARKER_NAME)) ? "_#{token}" : token
     end
 
     # Names Mermaid accepts as attribute names: a letter or "_", then
     # letters, digits, "_", "-" and ".". A space or a leading digit breaks
     # the whole diagram, and quoting the name does not help.
-    MERMAID_NAME = /\A[\p{L}_][\p{L}\p{M}\p{Nd}_.-]*\z/
+    # Of the letters, Mermaid rejects only "ª" and "º" (checked over the
+    # whole Basic Multilingual Plane).
+    MERMAID_NAME = /\A(?![ªº])[\p{L}_](?:(?![ªº])[\p{L}\p{M}\p{Nd}_.-])*\z/
+
+    # Mermaid reads PK, FK and UK (in any case) as key markers wherever they
+    # stand, unless an ASCII letter, digit or "_" follows ("PKG" and "pk_id"
+    # are names, "pk", "pk-x" and "pké" are not), so a column named like
+    # them breaks the attribute line.
+    KEY_MARKER_NAME = /\A(?:PK|FK|UK)(?![A-Za-z0-9_])/i
 
     # The attribute name. Column names Mermaid does not accept are turned
-    # into a Mermaid-safe name ("full name" -> "full_name", "2fa" -> "_2fa"),
+    # into a Mermaid-safe name ("full name" -> "full_name", "2fa" -> "_2fa",
+    # "PK" -> "_PK"),
     # with a suffix ("_2", "_3", ...) when that name is taken by another
     # column of the model; notes keep the column name.
     def name(column)
@@ -87,16 +96,20 @@ module Arerd
 
     private
 
+    def mermaid_name?(name)
+      name.match?(MERMAID_NAME) && !name.match?(KEY_MARKER_NAME)
+    end
+
     def attribute_names
       @attribute_names ||= begin
         names = columns.map(&:name)
-        taken = names.grep(MERMAID_NAME)
+        taken = names.select { |column_name| mermaid_name?(column_name) }
 
         names.to_h do |column_name|
-          next [column_name, column_name] if column_name.match?(MERMAID_NAME)
+          next [column_name, column_name] if mermaid_name?(column_name)
 
-          base = column_name.gsub(/[^\p{L}\p{M}\p{Nd}_]/, "_")
-          base = "_#{base}" unless base.match?(/\A[\p{L}_]/)
+          base = column_name.gsub(/[^\p{L}\p{M}\p{Nd}_]|[ªº]/, "_")
+          base = "_#{base}" unless base.match?(/\A[\p{L}_]/) && !base.match?(KEY_MARKER_NAME)
           name = base
           suffix = 1
           name = "#{base}_#{suffix += 1}" while taken.include?(name)
@@ -123,7 +136,7 @@ module Arerd
     end
 
     def table_classes
-      [model, *model.descendants.select { |klass| klass.table_name == model.table_name }]
+      [model, *model.descendants.select { |klass| klass.name && klass.table_name == model.table_name }]
     end
 
     # A column is unique on its own only when a unique index covers exactly

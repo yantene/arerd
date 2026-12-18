@@ -34,6 +34,24 @@ ActiveRecord::Schema.define do
   create_table(:if_boxes) { |t| t.string :name }
   create_table(:if_items) { |t| t.references :if_box }
 
+  create_table(:if_zoos) { |t| t.string :name }
+  create_table(:if_animals) do |t|
+    t.string :type
+    t.references :if_zoo
+  end
+
+  create_table(:if_parks) { |t| t.string :name }
+  create_table(:if_trees) do |t|
+    t.string :type
+    t.references :if_park
+  end
+
+  create_table(:if_editors) { |t| t.string :name }
+  create_table(:if_drafts) do |t|
+    t.string :type
+    t.references :author
+  end
+
   create_table(:if_posts) { |t| t.string :title }
   create_table(:if_comments) { |t| t.references :target, polymorphic: true }
 end
@@ -113,9 +131,49 @@ class IfComment < InverseFallbackRecord
   belongs_to :target, polymorphic: true
 end
 
+# The belongs_to is declared only on an STI subclass of the has_many target.
+class IfZoo < InverseFallbackRecord
+  has_many :if_animals
+end
+
+class IfAnimal < InverseFallbackRecord
+end
+
+class IfDog < IfAnimal
+  belongs_to :if_zoo, optional: true
+end
+
+# The belongs_to is redeclared on an STI subclass, and a scope hides the
+# inverse from Rails.
+class IfPark < InverseFallbackRecord
+  has_many :if_trees, -> { order(:id) }
+end
+
+class IfTree < InverseFallbackRecord
+  belongs_to :if_park, optional: true
+end
+
+class IfOak < IfTree
+  belongs_to :if_park
+end
+
+# An STI subclass declares another belongs_to on the same foreign key.
+class IfEditor < InverseFallbackRecord
+  has_many :written_drafts, class_name: "IfDraft", foreign_key: :author_id
+end
+
+class IfDraft < InverseFallbackRecord
+  belongs_to :author, class_name: "IfEditor", optional: true
+end
+
+class IfMemo < IfDraft
+  belongs_to :writer, class_name: "IfEditor", foreign_key: :author_id, optional: true
+end
+
 IF_MODELS = [
   IfWriter, IfEssay, IfList, IfEntry, IfAuthor, IfArticle, IfEmployee, IfStudent, IfCourse,
-  IfCountry, IfCity, IfBox, IfItem, IfPost, IfComment
+  IfCountry, IfCity, IfBox, IfItem, IfPost, IfComment, IfZoo, IfAnimal, IfDog, IfPark, IfTree, IfOak,
+  IfEditor, IfDraft, IfMemo
 ].freeze
 
 describe "associations whose inverse Rails cannot find" do
@@ -165,6 +223,21 @@ describe "associations whose inverse Rails cannot find" do
     assert_equal [["IfPost", :if_comments, "IfComment", :target]], lines(IfPost, IfComment)
   end
 
+  it "matches a has_many with a belongs_to declared on an STI subclass of its target" do
+    assert_equal [["IfZoo", :if_animals, "IfAnimal", :if_zoo]], lines(IfZoo, IfAnimal)
+  end
+
+  it "takes a belongs_to redeclared on an STI subclass as the same one, not as another candidate" do
+    assert_equal [["IfPark", :if_trees, "IfTree", :if_park]], lines(IfPark, IfTree)
+  end
+
+  it "prefers a belongs_to of the target itself to one on its STI subclasses" do
+    assert_equal [
+      ["IfEditor", nil, "IfDraft", :writer],
+      ["IfEditor", :written_drafts, "IfDraft", :author]
+    ], lines(IfEditor, IfDraft)
+  end
+
   it "draws a belongs_to without has_many / has_one from the parent, labelled with the belongs_to only" do
     association, = lines(IfCountry, IfCity)
     assert_equal ["IfCountry", nil, "IfCity", :if_country], association
@@ -173,7 +246,7 @@ describe "associations whose inverse Rails cannot find" do
     city = collected[:associations].find { |a| a.right_model == IfCity }
     assert_equal :one, city.left_side_multiplicity
     assert_equal :optional_many, city.right_side_multiplicity
-    assert_includes Arerd::ErdGenerator.generate_mermaid(**collected), %(IfCountry ||--o{ IfCity : "if_country")
+    assert_includes Arerd::ErdGenerator.generate_mermaid(**collected), %("IfCountry" ||--o{ "IfCity" : "if_country")
   end
 
   it "warns about a has_many that matches several belongs_to and leaves it to them" do

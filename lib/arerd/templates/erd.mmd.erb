@@ -1,7 +1,7 @@
 erDiagram
 <%- models.each do |model| -%>
   <%- entity = Arerd::Entity.new(model) -%>
-  <%= Arerd::ErdGenerator.entity_id(model) %>["<%= Arerd::ErdGenerator.escape("#{model.name} (#{model.model_name.human})") %>"] {
+  <%= Arerd::ErdGenerator.entity_ref(model) %>["<%= Arerd::ErdGenerator.escape("#{model.name} (#{model.model_name.human})") %>"] {
   <%- entity.columns.each do |column| -%>
     <%- notes = entity.notes(column) -%>
     <%= [
@@ -16,13 +16,13 @@ erDiagram
 
 <%- associations.each do |association| -%>
   <%=
-    Arerd::ErdGenerator.entity_id(association.left_model)
+    Arerd::ErdGenerator.entity_ref(association.left_model)
   %> <%=
     { one: "||", optional_one: "|o", optional_many: "}o" }.fetch(association.left_side_multiplicity)
   %>--<%=
     { one: "||", optional_one: "o|", optional_many: "o{" }.fetch(association.right_side_multiplicity)
   %> <%=
-    Arerd::ErdGenerator.entity_id(association.right_model)
+    Arerd::ErdGenerator.entity_ref(association.right_model)
   %> : "<%=
     Arerd::ErdGenerator.escape([association.left_association_name, association.right_association_name].compact.join(" / "))
   %>"

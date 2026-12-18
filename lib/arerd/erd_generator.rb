@@ -16,14 +16,30 @@ module Arerd
       model.name.gsub("::", "-")
     end
 
+    # The entity ID as written in the diagram: always quoted, because an
+    # unquoted ID that Mermaid reads as a keyword (Style, Class, End, Many,
+    # One, To, ..., also as the first part of Style-Color) breaks the whole
+    # diagram. Quoted and unquoted IDs name the same entity.
+    def self.entity_ref(model)
+      %("#{entity_id(model)}")
+    end
+
     # Makes text safe inside a double-quoted Mermaid string. Mermaid decodes
     # entity codes like #quot; there, so "#" is encoded first (#35;) to keep
-    # a literal "#lt;" from turning into "<". Line breaks become spaces.
+    # a literal "#lt;" from turning into "<". "%" and "\\" break an entity
+    # label, and "`" is read as Markdown (and "```" would close the fence of
+    # db:erd:markdown), and two "~" in an attribute label are read as a
+    # generic type, so they are encoded too. Line breaks and vertical tabs
+    # become spaces.
     def self.escape(text)
       text.to_s
         .gsub("#", "#35;")
         .gsub('"', "#quot;")
-        .gsub(/\r\n|\r|\n/, " ")
+        .gsub("%", "#37;")
+        .gsub("\\", "#92;")
+        .gsub("`", "#96;")
+        .gsub("~", "#126;")
+        .gsub(/\r\n|[\r\n\v]/, " ")
     end
 
     def self.generate_markdown(models:, associations:)
@@ -47,8 +63,11 @@ module Arerd
     # Turns model classes into the entities and relationships of the diagram.
     #
     # - Abstract classes have no table and are skipped.
+    # - Anonymous classes (Class.new) have no name to draw them by and are
+    #   skipped.
     # - STI subclasses share their base class's table, so only the base class
-    #   becomes an entity. Associations declared on a subclass are drawn from
+    #   becomes an entity (Association.entity_class). A subclass with a table
+    #   of its own is an entity of its own. Associations declared on a subclass are drawn from
     #   the base class entity (see Association.build).
     # - Relationships whose other end is not an entity of the diagram (e.g.
     #   ActiveStorage::Attachment, which does not inherit ApplicationRecord)
@@ -57,13 +76,13 @@ module Arerd
     #   left out with a warning, together with their relationships, so that
     #   their columns and indexes are never read.
     def self.collect(classes)
-      concrete = classes.reject(&:abstract_class?)
-      missing = concrete.map(&:base_class).uniq.reject(&:table_exists?)
+      concrete = classes.reject { |klass| klass.abstract_class? || klass.name.nil? }
+      missing = concrete.map { |klass| Arerd::Association.entity_class(klass) }.uniq.reject(&:table_exists?)
       missing.sort_by(&:name).each do |model|
         warn "[arerd] #{model.name}: skipped, its table #{model.table_name} does not exist."
       end
-      concrete = concrete.reject { |klass| missing.include?(klass.base_class) }
-      models = concrete.map(&:base_class).uniq.sort_by(&:name)
+      concrete = concrete.reject { |klass| missing.include?(Arerd::Association.entity_class(klass)) }
+      models = concrete.map { |klass| Arerd::Association.entity_class(klass) }.uniq.sort_by(&:name)
 
       associations = Arerd::Association
         .build_associations_from_models(concrete)

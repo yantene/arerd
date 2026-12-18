@@ -83,13 +83,13 @@ end
 
 ```mermaid
 erDiagram
-  Community["Community (Community)"] {
+  "Community"["Community (Community)"] {
     integer id PK "Id"
     string name "Name"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Notification["Notification (Notification)"] {
+  "Notification"["Notification (Notification)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     integer sender_id FK "Sender (nullable, indexed)"
@@ -97,7 +97,7 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Post["Post (Post)"] {
+  "Post"["Post (Post)"] {
     integer id PK "Id"
     string title "Title"
     text body "Body"
@@ -105,14 +105,14 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Profile["Profile (Profile)"] {
+  "Profile"["Profile (Profile)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     string bio "Bio (nullable)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Tag["Tag (Tag)"] {
+  "Tag"["Tag (Tag)"] {
     integer id PK "Id"
     string name "Name"
     string taggable_type "Taggable type (indexed)"
@@ -120,25 +120,25 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  User["User (User)"] {
+  "User"["User (User)"] {
     integer id PK "Id"
     string name UK "Name (indexed)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
 
-  Community }o--o{ User : "users / communities"
-  Post ||--o{ Tag : "tags / taggable"
-  User ||--o{ Notification : "notifications / user"
-  User |o--o{ Notification : "sent_notifications / sender"
-  User ||--o{ Post : "posts / user"
-  User ||--o| Profile : "profile / user"
-  User ||--o{ Tag : "tags / taggable"
+  "Community" }o--o{ "User" : "users / communities"
+  "Post" ||--o{ "Tag" : "tags / taggable"
+  "User" ||--o{ "Notification" : "notifications / user"
+  "User" |o--o{ "Notification" : "sent_notifications / sender"
+  "User" ||--o{ "Post" : "posts / user"
+  "User" ||--o| "Profile" : "profile / user"
+  "User" ||--o{ "Tag" : "tags / taggable"
 ```
 
 ## 図の読み方
 
-エンティティラベルにはクラス名と人間向けのモデル名が表示されます。例: `User (User)` または `User (ユーザー)`。属性行には Active Record の型、カラム名、キー、人間向けの属性名と注記が表示されます。不明な Active Record 型は SQL 型を Mermaid で安全な形式にして使用します。たとえば `geometry(4326)` は `geometry_4326` になります。`full name` や `2fa` のように Mermaid が受け付けないカラム名は、`full_name` や `_2fa` のような Mermaid で安全な名前で表示し (ほかのカラムと名前が重なる場合は `_2` などを付けます)、注記 `column: full name` に元のカラム名を残します。
+エンティティラベルにはクラス名と人間向けのモデル名が表示されます。例: `User (User)` または `User (ユーザー)`。属性行には Active Record の型、カラム名、キー、人間向けの属性名と注記が表示されます。不明な Active Record 型は SQL 型を Mermaid で安全な形式にして使用します。たとえば `geometry(4326)` は `geometry_4326` になります。`full name`、`2fa`、キーの印と同じ `PK`・`FK`・`UK` (`pk-x` のように後ろに `-` や `é` などが続くものも含む) のように Mermaid が受け付けないカラム名は、`full_name`、`_2fa`、`_PK` のような Mermaid で安全な名前で表示し (ほかのカラムと名前が重なる場合は `_2` などを付けます)、注記 `column: full name` に元のカラム名を残します。
 
 | キーまたは注記 | 意味 |
 | --- | --- |
@@ -160,23 +160,23 @@ erDiagram
 | Right `o{` | `has_many`、`has_and_belongs_to_many`、または `has_many` や `has_one` から参照されない `belongs_to` における 0 個以上の子 |
 | Right `o|` | `has_one` における 0 または 1 つの子 |
 
-ラベルでは `"` を `#quot;` に、`#` を `#35;` にエスケープするため、翻訳後のラベルには任意の文字を使用できます。
+ラベルでは `"` を `#quot;` に、`#` を `#35;` に、`%` を `#37;` に、`\` を `#92;` に、`` ` `` を `#96;` に、`~` を `#126;` にエスケープするため、翻訳後のラベルには任意の文字を使用できます。
 
 ## 含まれるもの
 
-- Arerd は Rails アプリケーションを eager load し、`ApplicationRecord` の非 abstract な子孫をすべて含めます。abstract クラスは除外します。
+- Arerd は Rails アプリケーションを eager load し、`ApplicationRecord` の非 abstract な子孫をすべて含めます。abstract クラスは除外しますが、そこで宣言された関連は、それを継承する各モデルの関連として描画します。
 - マイグレーション前のモデルなど、テーブルが存在しないモデルは警告を出して除外し、そのモデルとの関係も除外します。残りのモデルの図は出力されます。
-- Single Table Inheritance ではテーブルごとに 1 つのエンティティを生成し、基底クラスの名前を付けます。サブクラスで宣言された関連は基底クラスのエンティティから描画し、その `belongs_to` の外部キーにも基底クラスのエンティティで `FK` を付けます。
+- Single Table Inheritance ではテーブルごとに 1 つのエンティティを生成し、基底クラスの名前を付けます。独自のテーブルを持つサブクラス (`self.table_name = ...`) は、それ自身が 1 つのエンティティになります。サブクラスで宣言された関連は基底クラスのエンティティから描画し、その `belongs_to` の外部キーにも基底クラスのエンティティで `FK` を付けます。
 - `ActiveStorage::Attachment`、`ActionText::RichText`、Solid Queue のモデルなど、`ApplicationRecord` を継承しないモデルはエンティティになりません。それらへの関連も `has_one_attached` と `has_rich_text` を含めて省略されます。
-- 名前空間付きモデルの ID では `::` を `-` に置き換えます。たとえば `Admin::User` の ID は `Admin-User`、ラベルは `Admin::User` です。
+- 名前空間付きモデルの ID では `::` を `-` に置き換えます。たとえば `Admin::User` の ID は `Admin-User`、ラベルは `Admin::User` です。ID は常に引用符でくくるため、`Style` や `End` のように Mermaid のキーワードと同じ名前のモデルも扱えます。
 - エンティティと関係はソートされるため、実行間で出力が安定します。
 - 関係は一度だけ描画します。`has_many` または `has_one` が、その inverse である `belongs_to` と組にして描画し、`belongs_to` は親側が必須かどうかを決定します。
 - inverse は Rails が `inverse_of:` または自動検出で解決したものを使います。カスタムの `class_name:` と `foreign_key:`、scope、自己参照など Rails が検出できない場合は、相手のモデルの `belongs_to` のうち、同じ外部キーを使い、かつ元のモデルを指すものを inverse とみなします。該当するものが複数ある場合は警告を出して省略するので、`inverse_of:` でどれか 1 つを指定してください。存在しない関連を指す `inverse_of:` も警告を出して省略します。
 - どの `has_many` や `has_one` からも参照されない `belongs_to` は、それ単独で描画します。この場合、親が持つ子の数は分からないため、子側は 0 個以上 (`o{`) とします。
-- `has_and_belongs_to_many` の両側は、中間テーブルと外部キーで対にし、片側からだけ描画します。`inverse_of:` は不要です。対になる側がない場合は、その側だけで描画します。
+- `has_and_belongs_to_many` の両側は、中間テーブルと外部キーで対にし、片側からだけ描画します。`inverse_of:` は不要です。対になる側がない場合や、対になる側が同じ中間テーブルを使う別の側と対になっている場合は、その側だけで描画します (候補が複数ある場合は `inverse_of:` でどれか 1 つを指定してください)。
 - `has_many :through` と `has_one :through` は他の関連から導出されるため省略されます。
 - polymorphic な `belongs_to` は、それを参照する各 `has_many ... as:` または `has_one ... as:` から描画します。
-- Rails が `belongs_to` を必須として扱う場合、または外部キーのカラムがすべて `NOT NULL` の場合、親側は必須 (`||`) です。それ以外は任意 (`|o`) です。Arerd は Rails が登録する presence validation を読み取り、`optional:`、旧式の `required:`、`belongs_to_required_by_default` を反映します。外部キーが `NOT NULL` なら、親のない行をデータベースが拒否するため、`optional: true` でも親側は必須になります。polymorphic な `belongs_to` は validation だけで決めます。
+- Rails が `belongs_to` を必須として扱う場合、または外部キーのカラムがすべて `NOT NULL` の場合、親側は必須 (`||`) です。それ以外は任意 (`|o`) です。Arerd は Rails が登録する presence validation を読み取り、`optional:`、旧式の `required:`、`belongs_to_required_by_default` を反映します。`if:`、`unless:`、`on:`、`allow_nil:`、`allow_blank:` 付きの presence validation は数えません。外部キーが `NOT NULL` なら、親のない行をデータベースが拒否するため、`optional: true` でも親側は必須になります。polymorphic な `belongs_to` は validation だけで決めます。
 - 警告は `[arerd]` 接頭辞とモデル名、関連名を付けて STDERR に出力されます。
 
 たとえば次のとおりです。
@@ -201,7 +201,7 @@ ja:
         name: 名前
 ```
 
-これにより `User["User (ユーザー)"]` と `string name UK "名前 (indexed)"` が出力されます。
+これにより `"User"["User (ユーザー)"]` と `string name UK "名前 (indexed)"` が出力されます。
 
 ## CI で図を最新に保つ
 

@@ -35,7 +35,7 @@ describe "models without a table" do
     assert_match(/\[arerd\] MtGhost: skipped, its table mt_ghosts does not exist/, err)
 
     mermaid = Arerd::ErdGenerator.generate_mermaid(**collected)
-    assert_includes mermaid, "MtParent["
+    assert_includes mermaid, %("MtParent"[)
     refute_includes mermaid, "MtGhost"
   end
 
@@ -57,6 +57,6 @@ describe "models without a table" do
     end)
 
     collected, _ = collect
-    assert_includes Arerd::ErdGenerator.generate_mermaid(**collected), "MtParent["
+    assert_includes Arerd::ErdGenerator.generate_mermaid(**collected), %("MtParent"[)
   end
 end

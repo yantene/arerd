@@ -43,8 +43,8 @@ The heart of the gem. Represents a bidirectional relationship between two Active
 - Stores left/right model pairs with their association names and multiplicities
 - `build` class method converts ActiveRecord reflection objects into Association instances
 - Skips `:through` associations; polymorphic `belongs_to` is drawn from its `as:` side
-- Normalizes both ends to the STI base class
-- **Important**: Every relationship is drawn once. has_many / has_one draw it with their inverse belongs_to; a belongs_to draws it only when no has_many / has_one does (`drawn_from_parent?`); of a has_and_belongs_to_many pair (matched by `habtm_pair`), only the side with the smaller `habtm_sort_key` draws it
+- Normalizes both ends to the entity class (`entity_class`: the STI base class, or a subclass with a table of its own)
+- **Important**: Every relationship is drawn once. has_many / has_one draw it with their inverse belongs_to; a belongs_to draws it only when no has_many / has_one does (`drawn_from_parent?`); of a has_and_belongs_to_many pair (matched by `habtm_pair`), only the side whose `[class name, association name]` sorts first draws it; a side whose pair pairs back with another side (or none) draws alone
 
 #### 2. **ERD Generator** ([lib/arerd/erd_generator.rb](lib/arerd/erd_generator.rb))
 Orchestrates the diagram generation:
@@ -80,8 +80,8 @@ Tests use Minitest with an in-memory SQLite database:
 
 1. **has_many / has_one need an inverse belongs_to** - Rails' own or one matched by foreign key; when none or several match, or `inverse_of:` names a missing association, the gem warns (`[arerd] Model#assoc: ...`) and skips them
 2. **has_many :through associations are ignored** - They're considered "virtual" associations
-3. **ApplicationRecord descendants only** - Non-abstract descendants, STI folded into the base class (`ErdGenerator.collect`); relationships to other models are omitted
-4. **Output must stay valid Mermaid** - Use `ErdGenerator.entity_id` / `ErdGenerator.escape` in templates; `test/test_mermaid_syntax.rb` checks every fixture diagram with the real parser
+3. **ApplicationRecord descendants only** - Named, non-abstract descendants, STI folded into the base class (`ErdGenerator.collect`); relationships to other models are omitted
+4. **Output must stay valid Mermaid** - Use `ErdGenerator.entity_ref` (quoted `entity_id`) / `ErdGenerator.escape` in templates; `test/test_mermaid_syntax.rb` checks every fixture diagram with the real parser
 5. **README translations** - `README.md` is authoritative; `README.ja.md`, `README.pt-BR.md`, `README.es.md` must be updated alongside it, keeping code blocks identical
 
 ## StandardRB Linting

@@ -83,13 +83,13 @@ end
 
 ```mermaid
 erDiagram
-  Community["Community (Community)"] {
+  "Community"["Community (Community)"] {
     integer id PK "Id"
     string name "Name"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Notification["Notification (Notification)"] {
+  "Notification"["Notification (Notification)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     integer sender_id FK "Sender (nullable, indexed)"
@@ -97,7 +97,7 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Post["Post (Post)"] {
+  "Post"["Post (Post)"] {
     integer id PK "Id"
     string title "Title"
     text body "Body"
@@ -105,14 +105,14 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Profile["Profile (Profile)"] {
+  "Profile"["Profile (Profile)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     string bio "Bio (nullable)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Tag["Tag (Tag)"] {
+  "Tag"["Tag (Tag)"] {
     integer id PK "Id"
     string name "Name"
     string taggable_type "Taggable type (indexed)"
@@ -120,25 +120,25 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  User["User (User)"] {
+  "User"["User (User)"] {
     integer id PK "Id"
     string name UK "Name (indexed)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
 
-  Community }o--o{ User : "users / communities"
-  Post ||--o{ Tag : "tags / taggable"
-  User ||--o{ Notification : "notifications / user"
-  User |o--o{ Notification : "sent_notifications / sender"
-  User ||--o{ Post : "posts / user"
-  User ||--o| Profile : "profile / user"
-  User ||--o{ Tag : "tags / taggable"
+  "Community" }o--o{ "User" : "users / communities"
+  "Post" ||--o{ "Tag" : "tags / taggable"
+  "User" ||--o{ "Notification" : "notifications / user"
+  "User" |o--o{ "Notification" : "sent_notifications / sender"
+  "User" ||--o{ "Post" : "posts / user"
+  "User" ||--o| "Profile" : "profile / user"
+  "User" ||--o{ "Tag" : "tags / taggable"
 ```
 
 ## Como ler o diagrama
 
-Os rótulos das entidades mostram o nome da classe e o nome legível do modelo, como `User (User)` ou `User (ユーザー)`. As linhas de atributos mostram o tipo Active Record, o nome da coluna, as chaves e o nome legível do atributo com observações. Tipos Active Record desconhecidos usam uma forma compatível com Mermaid do tipo SQL; por exemplo, `geometry(4326)` se torna `geometry_4326`. Nomes de colunas que o Mermaid não aceita, como `full name` ou `2fa`, aparecem com nomes compatíveis com Mermaid, como `full_name` e `_2fa` (com um sufixo como `_2` se outra coluna já tiver esse nome), e a observação `column: full name` mantém o nome da coluna.
+Os rótulos das entidades mostram o nome da classe e o nome legível do modelo, como `User (User)` ou `User (ユーザー)`. As linhas de atributos mostram o tipo Active Record, o nome da coluna, as chaves e o nome legível do atributo com observações. Tipos Active Record desconhecidos usam uma forma compatível com Mermaid do tipo SQL; por exemplo, `geometry(4326)` se torna `geometry_4326`. Nomes de colunas que o Mermaid não aceita, como `full name`, `2fa` ou os marcadores de chave `PK`, `FK` e `UK` (também seguidos de um caractere como `-` ou `é`, como em `pk-x`), aparecem com nomes compatíveis com Mermaid, como `full_name`, `_2fa` e `_PK` (com um sufixo como `_2` se outra coluna já tiver esse nome), e a observação `column: full name` mantém o nome da coluna.
 
 | Chave ou observação | Significado |
 | --- | --- |
@@ -160,23 +160,23 @@ As linhas de relacionamento têm o formato `Left <cardinality> Right : "associat
 | Right `o{` | Zero ou mais registros filhos, para `has_many`, `has_and_belongs_to_many` ou um `belongs_to` para o qual nenhum `has_many` ou `has_one` aponta |
 | Right `o|` | Zero ou um registro filho, para `has_one` |
 
-Os rótulos escapam `"` como `#quot;` e `#` como `#35;`, portanto podem conter quaisquer caracteres traduzidos.
+Os rótulos escapam `"` como `#quot;`, `#` como `#35;`, `%` como `#37;`, `\` como `#92;`, `` ` `` como `#96;` e `~` como `#126;`, portanto podem conter quaisquer caracteres traduzidos.
 
 ## O que está incluído
 
-- Arerd faz eager load do app Rails e inclui todos os descendentes não abstratos de `ApplicationRecord`. Classes abstratas são ignoradas.
+- Arerd faz eager load do app Rails e inclui todos os descendentes não abstratos de `ApplicationRecord`. Classes abstratas são ignoradas, mas as associações declaradas nelas são desenhadas para cada modelo que as herda.
 - Modelos cuja tabela não existe, como um modelo cuja migração ainda não foi executada, são deixados de fora com um aviso, junto com seus relacionamentos. O restante do diagrama continua sendo gerado.
-- Single Table Inheritance produz uma entidade por tabela, nomeada conforme a classe base. Associações declaradas em uma subclasse são desenhadas a partir da entidade da classe base, onde as chaves estrangeiras dos seus `belongs_to` também são marcadas como `FK`.
+- Single Table Inheritance produz uma entidade por tabela, nomeada conforme a classe base. Uma subclasse com tabela própria (`self.table_name = ...`) é uma entidade separada. Associações declaradas em uma subclasse são desenhadas a partir da entidade da classe base, onde as chaves estrangeiras dos seus `belongs_to` também são marcadas como `FK`.
 - Modelos que não herdam de `ApplicationRecord`, como `ActiveStorage::Attachment`, `ActionText::RichText` e modelos do Solid Queue, não são entidades. Relacionamentos com eles são omitidos, incluindo `has_one_attached` e `has_rich_text`.
-- IDs de modelos com namespace substituem `::` por `-`. Por exemplo, `Admin::User` tem ID `Admin-User` e rótulo `Admin::User`.
+- IDs de modelos com namespace substituem `::` por `-`. Por exemplo, `Admin::User` tem ID `Admin-User` e rótulo `Admin::User`. Os IDs sempre ficam entre aspas, então modelos com nomes de palavras-chave do Mermaid, como `Style` ou `End`, funcionam.
 - Entidades e relacionamentos são ordenados, então a saída permanece estável entre execuções.
 - Cada relacionamento é desenhado uma vez. Um `has_many` ou `has_one` o desenha junto com o seu `belongs_to` inverso, que determina se o lado pai é obrigatório.
 - O inverso é o que o Rails resolve, por `inverse_of:` ou automaticamente. Quando o Rails não consegue encontrá-lo, como com `class_name:` e `foreign_key:` personalizados, scopes ou autorreferências, Arerd usa o `belongs_to` do outro modelo que usa a mesma chave estrangeira e aponta de volta para o modelo. Se vários corresponderem, a associação é ignorada com um aviso; indique um em `inverse_of:`. Um `inverse_of:` que aponta para uma associação inexistente também é ignorado com um aviso.
 - Um `belongs_to` para o qual nenhum `has_many` ou `has_one` aponta é desenhado sozinho. Como não se sabe quantos filhos um pai tem, o lado filho é zero ou mais (`o{`).
-- Os dois lados de um `has_and_belongs_to_many` são pareados pela tabela de junção e pelas chaves estrangeiras, e apenas um deles desenha o relacionamento. `inverse_of:` não é necessário. Um lado sem par o desenha sozinho.
+- Os dois lados de um `has_and_belongs_to_many` são pareados pela tabela de junção e pelas chaves estrangeiras, e apenas um deles desenha o relacionamento. `inverse_of:` não é necessário. Um lado sem par o desenha sozinho, assim como um lado cujo par está pareado com outro lado da mesma tabela de junção (se vários corresponderem, indique um em `inverse_of:`).
 - `has_many :through` e `has_one :through` são omitidos porque derivam de outras associações.
 - Um `belongs_to` polimórfico é desenhado a partir de cada `has_many ... as:` ou `has_one ... as:` que aponta para ele.
-- O lado pai é obrigatório (`||`) quando o Rails exige o `belongs_to` ou quando todas as colunas da sua chave estrangeira são `NOT NULL`. Caso contrário, é opcional (`|o`). Arerd lê a validação de presença registrada pelo Rails, respeitando `optional:`, `required:` legado e `belongs_to_required_by_default`. Uma chave estrangeira `NOT NULL` torna o pai obrigatório mesmo com `optional: true`, porque o banco de dados rejeita uma linha sem ele. Para um `belongs_to` polimórfico, só a validação conta.
+- O lado pai é obrigatório (`||`) quando o Rails exige o `belongs_to` ou quando todas as colunas da sua chave estrangeira são `NOT NULL`. Caso contrário, é opcional (`|o`). Arerd lê a validação de presença registrada pelo Rails, respeitando `optional:`, `required:` legado e `belongs_to_required_by_default`; uma validação de presença com `if:`, `unless:`, `on:`, `allow_nil:` ou `allow_blank:` não conta. Uma chave estrangeira `NOT NULL` torna o pai obrigatório mesmo com `optional: true`, porque o banco de dados rejeita uma linha sem ele. Para um `belongs_to` polimórfico, só a validação conta.
 - Os avisos vão para STDERR com o prefixo `[arerd]` e indicam o modelo e a associação.
 
 Por exemplo:
@@ -201,7 +201,7 @@ ja:
         name: 名前
 ```
 
-Isso resulta em `User["User (ユーザー)"]` e `string name UK "名前 (indexed)"`.
+Isso resulta em `"User"["User (ユーザー)"]` e `string name UK "名前 (indexed)"`.
 
 ## Como manter o diagrama atualizado na CI
 

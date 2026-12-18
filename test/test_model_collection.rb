@@ -43,7 +43,7 @@ describe "Arerd::ErdGenerator.collect" do
   it "renders without errors" do
     mermaid = Arerd::ErdGenerator.generate_mermaid(**collected)
 
-    refute_includes mermaid, "Dog["
+    refute_includes mermaid, %("Dog"[)
     refute_includes mermaid, "ExternalAttachment"
   end
 end

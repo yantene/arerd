@@ -13,6 +13,7 @@ ActiveRecord::Schema.define do
     t.references :owner, polymorphic: true
   end
   create_table(:orphan_parents) { |t| t.string :name }
+  create_table(:warn_members) { |t| t.string :type }
 end
 
 class WarnParent < ActiveRecord::Base
@@ -31,6 +32,25 @@ end
 
 class OrphanParent < ActiveRecord::Base
   has_many :lonely_children, class_name: "WarnChild", foreign_key: :warn_parent_id # whose belongs_to points to WarnParent
+end
+
+# An STI base class whose subclasses inherit a broken has_many.
+class WarnMember < ActiveRecord::Base
+  has_many :warn_children # WarnChild has no belongs_to :warn_member
+end
+
+class WarnAdmin < WarnMember
+end
+
+class WarnGuest < WarnMember
+end
+
+describe "warnings of inherited associations" do
+  it "are printed once, not once per STI class" do
+    _, err = capture_io { Arerd::ErdGenerator.collect([WarnMember, WarnAdmin, WarnGuest]) }
+
+    assert_equal 1, err.scan("[arerd] WarnMember#warn_children").size, err
+  end
 end
 
 describe "Association.build warnings" do

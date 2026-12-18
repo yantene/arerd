@@ -81,13 +81,13 @@ end
 
 ```mermaid
 erDiagram
-  Community["Community (Community)"] {
+  "Community"["Community (Community)"] {
     integer id PK "Id"
     string name "Name"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Notification["Notification (Notification)"] {
+  "Notification"["Notification (Notification)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     integer sender_id FK "Sender (nullable, indexed)"
@@ -95,7 +95,7 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Post["Post (Post)"] {
+  "Post"["Post (Post)"] {
     integer id PK "Id"
     string title "Title"
     text body "Body"
@@ -103,14 +103,14 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Profile["Profile (Profile)"] {
+  "Profile"["Profile (Profile)"] {
     integer id PK "Id"
     integer user_id FK "User (indexed)"
     string bio "Bio (nullable)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  Tag["Tag (Tag)"] {
+  "Tag"["Tag (Tag)"] {
     integer id PK "Id"
     string name "Name"
     string taggable_type "Taggable type (indexed)"
@@ -118,25 +118,25 @@ erDiagram
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
-  User["User (User)"] {
+  "User"["User (User)"] {
     integer id PK "Id"
     string name UK "Name (indexed)"
     datetime created_at "Created at"
     datetime updated_at "Updated at"
   }
 
-  Community }o--o{ User : "users / communities"
-  Post ||--o{ Tag : "tags / taggable"
-  User ||--o{ Notification : "notifications / user"
-  User |o--o{ Notification : "sent_notifications / sender"
-  User ||--o{ Post : "posts / user"
-  User ||--o| Profile : "profile / user"
-  User ||--o{ Tag : "tags / taggable"
+  "Community" }o--o{ "User" : "users / communities"
+  "Post" ||--o{ "Tag" : "tags / taggable"
+  "User" ||--o{ "Notification" : "notifications / user"
+  "User" |o--o{ "Notification" : "sent_notifications / sender"
+  "User" ||--o{ "Post" : "posts / user"
+  "User" ||--o| "Profile" : "profile / user"
+  "User" ||--o{ "Tag" : "tags / taggable"
 ```
 
 ## Reading the diagram
 
-Entity labels show the class name and human model name, such as `User (User)` or `User (ユーザー)`. Attribute lines show the Active Record type, column name, keys, and human attribute name with notes. Unknown Active Record types use a Mermaid-safe form of the SQL type, for example `geometry(4326)` becomes `geometry_4326`. Column names that Mermaid does not accept, such as `full name` or `2fa`, are shown as Mermaid-safe names such as `full_name` and `_2fa` (with a suffix such as `_2` if another column already has that name), and the note `column: full name` keeps the column name.
+Entity labels show the class name and human model name, such as `User (User)` or `User (ユーザー)`. Attribute lines show the Active Record type, column name, keys, and human attribute name with notes. Unknown Active Record types use a Mermaid-safe form of the SQL type, for example `geometry(4326)` becomes `geometry_4326`. Column names that Mermaid does not accept, such as `full name`, `2fa`, or the key markers `PK`, `FK`, and `UK` (also followed by a character such as `-` or `é`, as in `pk-x`), are shown as Mermaid-safe names such as `full_name`, `_2fa`, and `_PK` (with a suffix such as `_2` if another column already has that name), and the note `column: full name` keeps the column name.
 
 | Key or note | Meaning |
 | --- | --- |
@@ -158,23 +158,23 @@ Relationship lines have the form `Left <cardinality> Right : "association / inve
 | Right `o{` | Zero or more children, for `has_many`, `has_and_belongs_to_many`, or a `belongs_to` that no `has_many` or `has_one` points back to |
 | Right `o|` | Zero or one child, for `has_one` |
 
-Labels escape `"` as `#quot;` and `#` as `#35;`, so translated labels may contain any characters.
+Labels escape `"` as `#quot;`, `#` as `#35;`, `%` as `#37;`, `\` as `#92;`, `` ` `` as `#96;`, and `~` as `#126;`, so translated labels may contain any characters.
 
 ## What is included
 
-- Arerd eager loads the Rails application and includes every non-abstract descendant of `ApplicationRecord`. Abstract classes are skipped.
+- Arerd eager loads the Rails application and includes every non-abstract descendant of `ApplicationRecord`. Abstract classes are skipped, but associations declared on them are drawn for each model that inherits them.
 - Models whose table does not exist, such as a model whose migration has not run yet, are left out with a warning, together with their relationships. The rest of the diagram is still printed.
-- Single Table Inheritance produces one entity per table, named after the base class. Associations declared on a subclass are drawn from the base class entity, and the foreign keys of their `belongs_to` are marked `FK` there.
+- Single Table Inheritance produces one entity per table, named after the base class. A subclass with a table of its own (`self.table_name = ...`) is an entity of its own. Associations declared on a subclass are drawn from the base class entity, and the foreign keys of their `belongs_to` are marked `FK` there.
 - Models that do not inherit from `ApplicationRecord`, such as `ActiveStorage::Attachment`, `ActionText::RichText`, and Solid Queue models, are not entities. Relationships to them are omitted, including `has_one_attached` and `has_rich_text`.
-- Namespaced model IDs replace `::` with `-`. For example, `Admin::User` has ID `Admin-User` and label `Admin::User`.
+- Namespaced model IDs replace `::` with `-`. For example, `Admin::User` has ID `Admin-User` and label `Admin::User`. IDs are always quoted, so models named like Mermaid keywords, such as `Style` or `End`, are fine.
 - Entities and relationships are sorted, so output is stable between runs.
 - Each relationship is drawn once. A `has_many` or `has_one` draws it together with its inverse `belongs_to`, which determines whether the parent side is required.
 - The inverse is the one Rails resolves, through `inverse_of:` or automatically. When Rails cannot find it, as with custom `class_name:` and `foreign_key:`, scopes, or self-references, Arerd takes the `belongs_to` of the other model that uses the same foreign key and points back to the model. If several do, the association is skipped with a warning; name one in `inverse_of:`. An `inverse_of:` that names a missing association is also skipped with a warning.
 - A `belongs_to` that no `has_many` or `has_one` points back to is drawn by itself. How many children a parent has is then unknown, so the child side is zero or more (`o{`).
-- The two sides of a `has_and_belongs_to_many` are paired by their join table and foreign keys, and one of them draws the relationship. `inverse_of:` is not needed. A side without a pair draws it alone.
+- The two sides of a `has_and_belongs_to_many` are paired by their join table and foreign keys, and one of them draws the relationship. `inverse_of:` is not needed. A side without a pair draws it alone, and so does a side whose pair is paired with another side of the same join table (when several match, name one in `inverse_of:`).
 - `has_many :through` and `has_one :through` are omitted because they derive from other associations.
 - A polymorphic `belongs_to` is drawn from each `has_many ... as:` or `has_one ... as:` that points to it.
-- The parent side is required (`||`) when Rails enforces the `belongs_to` or its foreign key columns are all `NOT NULL`. Otherwise it is optional (`|o`). Arerd reads the presence validation Rails registers, respecting `optional:`, legacy `required:`, and `belongs_to_required_by_default`. A `NOT NULL` foreign key makes the parent required even with `optional: true`, because the database rejects a row without it. For a polymorphic `belongs_to`, only the validation counts.
+- The parent side is required (`||`) when Rails enforces the `belongs_to` or its foreign key columns are all `NOT NULL`. Otherwise it is optional (`|o`). Arerd reads the presence validation Rails registers, respecting `optional:`, legacy `required:`, and `belongs_to_required_by_default`; a presence validation with `if:`, `unless:`, `on:`, `allow_nil:`, or `allow_blank:` does not count. A `NOT NULL` foreign key makes the parent required even with `optional: true`, because the database rejects a row without it. For a polymorphic `belongs_to`, only the validation counts.
 - Warnings go to STDERR with the `[arerd]` prefix and name the model and association.
 
 For example:
@@ -199,7 +199,7 @@ ja:
         name: 名前
 ```
 
-This gives `User["User (ユーザー)"]` and `string name UK "名前 (indexed)"`.
+This gives `"User"["User (ユーザー)"]` and `string name UK "名前 (indexed)"`.
 
 ## Keeping the diagram up to date in CI
 
