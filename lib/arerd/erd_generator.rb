@@ -63,6 +63,8 @@ module Arerd
     # Turns model classes into the entities and relationships of the diagram.
     #
     # - Abstract classes have no table and are skipped.
+    # - Anonymous classes (Class.new) have no name to draw them by and are
+    #   skipped.
     # - STI subclasses share their base class's table, so only the base class
     #   becomes an entity (Association.entity_class). A subclass with a table
     #   of its own is an entity of its own. Associations declared on a subclass are drawn from
@@ -74,7 +76,7 @@ module Arerd
     #   left out with a warning, together with their relationships, so that
     #   their columns and indexes are never read.
     def self.collect(classes)
-      concrete = classes.reject(&:abstract_class?)
+      concrete = classes.reject { |klass| klass.abstract_class? || klass.name.nil? }
       missing = concrete.map { |klass| Arerd::Association.entity_class(klass) }.uniq.reject(&:table_exists?)
       missing.sort_by(&:name).each do |model|
         warn "[arerd] #{model.name}: skipped, its table #{model.table_name} does not exist."
