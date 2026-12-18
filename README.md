@@ -163,6 +163,7 @@ Labels escape `"` as `#quot;` and `#` as `#35;`, so translated labels may contai
 ## What is included
 
 - Arerd eager loads the Rails application and includes every non-abstract descendant of `ApplicationRecord`. Abstract classes are skipped.
+- Models whose table does not exist, such as a model whose migration has not run yet, are left out with a warning, together with their relationships. The rest of the diagram is still printed.
 - Single Table Inheritance produces one entity per table, named after the base class. Associations declared on a subclass are drawn from the base class entity.
 - Models that do not inherit from `ApplicationRecord`, such as `ActiveStorage::Attachment`, `ActionText::RichText`, and Solid Queue models, are not entities. Relationships to them are omitted, including `has_one_attached` and `has_rich_text`.
 - Namespaced model IDs replace `::` with `-`. For example, `Admin::User` has ID `Admin-User` and label `Admin::User`.

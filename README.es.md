@@ -165,6 +165,7 @@ Las etiquetas escapan `"` como `#quot;` y `#` como `#35;`, por lo que las etique
 ## Qué se incluye
 
 - Arerd hace eager loading de la aplicación Rails e incluye todos los descendientes no abstractos de `ApplicationRecord`. Se omiten las clases abstractas.
+- Los modelos cuya tabla no existe, como un modelo cuya migración aún no se ha ejecutado, se omiten con una advertencia, junto con sus relaciones. El resto del diagrama se sigue generando.
 - Single Table Inheritance produce una entidad por tabla, con el nombre de la clase base. Las asociaciones declaradas en una subclase se muestran desde la entidad de la clase base.
 - Los modelos que no heredan de `ApplicationRecord`, como `ActiveStorage::Attachment`, `ActionText::RichText` y los modelos de Solid Queue, no son entidades. Se omiten las relaciones con ellos, incluidas `has_one_attached` y `has_rich_text`.
 - Los IDs de modelos con namespace reemplazan `::` por `-`. Por ejemplo, `Admin::User` tiene el ID `Admin-User` y la etiqueta `Admin::User`.

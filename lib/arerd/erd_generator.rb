@@ -53,8 +53,16 @@ module Arerd
     # - Relationships whose other end is not an entity of the diagram (e.g.
     #   ActiveStorage::Attachment, which does not inherit ApplicationRecord)
     #   are omitted.
+    # - Models whose table does not exist (e.g. before a migration runs) are
+    #   left out with a warning, together with their relationships, so that
+    #   their columns and indexes are never read.
     def self.collect(classes)
       concrete = classes.reject(&:abstract_class?)
+      missing = concrete.map(&:base_class).uniq.reject(&:table_exists?)
+      missing.sort_by(&:name).each do |model|
+        warn "[arerd] #{model.name}: skipped, its table #{model.table_name} does not exist."
+      end
+      concrete = concrete.reject { |klass| missing.include?(klass.base_class) }
       models = concrete.map(&:base_class).uniq.sort_by(&:name)
 
       associations = Arerd::Association
