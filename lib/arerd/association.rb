@@ -65,9 +65,13 @@ module Arerd
       return if association.options[:through] # virtual: drawn through its own associations
 
       target = target_class(association) or return
+      habtm = association.macro == :has_and_belongs_to_many
+      # The other side of a has_and_belongs_to_many may name this one in
+      # inverse_of: even though this side does not; that side draws it.
+      return if habtm && association.inverse_of.nil? && drawn_from_other_habtm_side?(association)
+
       inverse = resolve_inverse(association) or return
 
-      habtm = association.macro == :has_and_belongs_to_many
       # Both sides of a has_and_belongs_to_many declare it; keep only one.
       return if habtm && duplicate_habtm_side?(association)
 
@@ -143,7 +147,15 @@ module Arerd
     end
     private_class_method :label
 
+    # Whether this side is the one to skip. Only when both sides resolve
+    # their inverse do both draw the pair; when one side alone does, it is
+    # the only one that draws it.
     def self.duplicate_habtm_side?(association)
+      # For has_and_belongs_to_many, inverse_of returns the has_many :through
+      # Rails builds internally, so the other side is looked up by name.
+      other = association.klass.reflect_on_association(association.inverse_of.name)
+      return false unless other&.inverse_of&.name == association.name
+
       own = association.active_record.name
       other = association.klass.name
       return own > other unless own == other
@@ -152,6 +164,15 @@ module Arerd
       association.name.to_s > association.inverse_of.name.to_s
     end
     private_class_method :duplicate_habtm_side?
+
+    def self.drawn_from_other_habtm_side?(association)
+      association.klass.reflect_on_all_associations(:has_and_belongs_to_many).any? do |other|
+        other.inverse_of&.name == association.name && other.klass.base_class == association.active_record.base_class
+      rescue NameError
+        false
+      end
+    end
+    private_class_method :drawn_from_other_habtm_side?
 
     # Multiplicity on the parent side of a has_many / has_one, decided by
     # whether the child's belongs_to is required.
